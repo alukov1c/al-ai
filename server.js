@@ -53,6 +53,7 @@ const publicFiles = new Map([
   ['/pdf-viewer.js', ['pdf-viewer.js', 'text/javascript; charset=utf-8']],
   ['/web-browser.js',['web-browser.js','text/javascript; charset=utf-8']],
   ['/explorer.js', ['explorer.js', 'text/javascript; charset=utf-8']],
+  ['/conversation-navigation.js', ['conversation-navigation.js', 'text/javascript; charset=utf-8']],
   ['/pdf-import-client.js', ['pdf-import-client.js', 'text/javascript; charset=utf-8']],
   ['/books-ui.js', ['books-ui.js', 'text/javascript; charset=utf-8']],
   ['/local-folder.js', ['local-folder.js', 'text/javascript; charset=utf-8']],

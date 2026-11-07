@@ -1696,3 +1696,88 @@ textarea::placeholder {
  .welcome-screen .suggestion{padding:10px 14px}
  .welcome-screen .suggestion span{margin-bottom:6px}
 }
+.browser-page-surface[hidden]{display:none!important}
+.browser-page-surface.browser-page-original{height:100%;min-height:0}
+.explorer-main-menu{flex-wrap:wrap}.explorer-main-menu button{flex:1 1 110px}
+#explorerResources{padding:10px 0;overflow-wrap:anywhere}#explorerResources .file-card{margin-bottom:10px}#explorerResources .file-card a{margin-left:10px}
+.conversation-resource-link{display:block;width:100%;text-align:left;overflow-wrap:anywhere;margin:6px 0}
+.message-rail{position:fixed;z-index:20;width:20px;display:flex;flex-direction:column;align-items:center;gap:4px;overflow-y:auto;opacity:0;transition:opacity .15s;padding:4px 0;box-sizing:border-box;scrollbar-width:none}
+.message-rail:hover,.message-rail:focus-within{opacity:1}.message-rail[hidden]{display:none}
+.message-dot{flex:0 0 9px;width:9px;height:9px;min-height:9px;padding:0;border:0;border-radius:50%;background:#6b8ac4;cursor:pointer}.message-dot:hover,.message-dot:focus-visible{background:#245cc3;outline:2px solid #b7ccf0;outline-offset:2px}
+.message-rail-preview{position:fixed;z-index:80;width:min(380px,65vw);max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:14px;padding:14px;background:rgba(24,39,65,.3);backdrop-filter:blur(12px);color:#15243b;box-shadow:0 6px 24px #0002;pointer-events:none;font-size:13px;line-height:1.5}.message-rail-preview[hidden]{display:none}
+
+.explorer-main-menu{flex-wrap:wrap}.explorer-main-menu button{flex:1 1 110px}
+
+/* Compact sidebar with on-demand account and API details. */
+#sidebar{padding:14px 12px 10px;gap:0}
+#sidebar .brand{padding:0 6px 14px;gap:9px}
+#sidebar .sidebar-label{margin:12px 6px 5px;letter-spacing:.05em}
+#sidebar .scope-button{margin:3px 6px;padding:4px 8px}
+#sidebar :is(#projectList,#pinnedList){padding:0 6px}
+#sidebar .history-item{padding:5px 8px}
+#sidebar :is(#history .history-item,#projectList .workspace-item,#pinnedList .workspace-item){font:inherit;font-size:12px}
+#sidebar .sidebar-utilities{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto;margin-top:auto;padding:6px 2px 0;border-top:1px solid var(--line)}
+#sidebar .sidebar-utility-button{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:7px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);cursor:pointer}
+#sidebar .sidebar-utility-button:hover{background:#edf3ff;color:var(--blue);border-color:var(--line)}
+#sidebar .sidebar-utility-button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.sidebar-utility-button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#sidebar .sidebar-utility-popup{position:fixed;inset:auto;margin:0;box-sizing:border-box;width:240px;max-width:calc(100vw - 16px);max-height:70dvh;overflow:auto;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--text);box-shadow:0 8px 30px #14284626}
+#sidebar .sidebar-utility-popup:not(:popover-open){display:none}
+#sidebar .account-controls:popover-open{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+#sidebar .account-controls strong{flex:none;padding:3px 4px 8px;border-bottom:1px solid var(--line)}
+#sidebar .account-controls button{display:flex;align-items:center;gap:8px;text-align:left;padding:8px;font-size:12px}
+#sidebar .account-controls button[hidden]{display:none}
+#sidebar .account-controls button svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#sidebar .sidebar-footer:popover-open{display:block}
+#sidebar .status-dot{flex:none;margin:0;background:var(--api-status-color,var(--green));animation:sidebar-status-blink 1.8s ease-in-out infinite}
+@keyframes sidebar-status-blink{0%,100%{opacity:1}50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){#sidebar .status-dot{animation:none}}
+
+#filePreviewDialog .conversation-image-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;display:flex;align-items:center;justify-content:center;width:38px;height:46px;padding:8px;border-radius:12px;background:rgba(255,255,255,.9);box-shadow:0 2px 10px #14284626}
+#filePreviewDialog .conversation-image-arrow[hidden]{display:none}
+#filePreviewDialog .conversation-image-arrow.previous{left:6px}
+#filePreviewDialog .conversation-image-arrow.next{right:6px}
+.conversation-image-arrow svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#filePreviewDialog.conversation-image-gallery .file-preview-content{margin-inline:30px}
+
+.message-rail{justify-content:safe center}
+.message-rail-preview{white-space:normal;box-sizing:border-box}
+.message-rail-preview.assistant .bubble{max-width:100%;width:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;box-sizing:border-box;font-size:13px}
+.message-rail-preview .bubble th,.message-rail-preview .bubble td{min-width:70px;padding:6px 8px}
+
+/* Matching preview and download controls in conversation resources. */
+#explorerResources .file-card > :is(button,a[download]){display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:80px;height:32px;padding:6px;border:1px solid var(--line);border-radius:7px;background:#fff;font:inherit;font-size:12px;line-height:1.2;text-decoration:none;vertical-align:middle;cursor:pointer}
+
+#pinnedList .workspace-row.active{background:rgba(37,99,235,.035);box-shadow:inset 0 0 0 1px var(--line)}#pinnedList .workspace-row.active .workspace-item{color:#1d4ed8}
+
+.message-rail-preview{pointer-events:auto;overscroll-behavior:contain}
+.message-rail-preview:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+.message-rail-preview{height:auto;max-height:min(260px,calc(100dvh - 16px))}
+
+
+/* Dot visibility can be changed without hiding its control. */
+.message-rail{opacity:1;padding-block:18px}
+.message-rail .message-dot{opacity:1;transition:opacity .15s}
+.message-rail-hover-only .message-dot{opacity:0}
+.message-rail-hover-only:hover .message-dot,.message-rail-hover-only:focus-within .message-dot{opacity:1}
+.message-rail-toggle{position:absolute;top:4px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;width:9px;height:9px;min-height:9px;box-sizing:border-box;padding:0;border:0;border-radius:50%;background:#16a34a;color:#fff;cursor:pointer}
+.message-rail-toggle svg{width:9px;height:9px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.message-rail-toggle:focus-visible{outline:2px solid #b7ccf0;outline-offset:2px}
+
+.message-rail-toggle[aria-pressed="false"]{background:#dc2626}
+
+/* New conversation shares the compact sidebar heading. */
+#sidebar .sidebar-header{gap:4px}
+#sidebar .sidebar-header .brand{min-width:0;padding-inline:0;gap:8px}
+#sidebar .sidebar-header .brand>div:last-child{min-width:0}
+#sidebar .sidebar-header .brand span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sidebar .sidebar-new-chat:disabled{opacity:.45;cursor:default}
+
+.message-preview-actions{position:sticky;bottom:0;display:flex;justify-content:flex-end;gap:6px;margin-top:8px;padding:5px 0;background:rgba(240,244,250,.9);border-radius:8px;z-index:1}
+.message-preview-actions button{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;padding:5px;border:1px solid currentColor;border-radius:7px;background:rgba(255,255,255,.9);cursor:pointer}
+.message-preview-copy{color:#2563eb}.message-preview-delete{color:#dc2626}
+.message-preview-actions button:disabled{opacity:.45;cursor:default}
+.message-preview-actions button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.message-preview-actions svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.message-preview-actions{display:none}

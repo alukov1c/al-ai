@@ -66,6 +66,7 @@ Desktop.ini
 
 # JavaScript datoteke
 *.js
+!conversation-navigation.js
 
 # Obavezni moduli prvog paketa
 !workspace.js

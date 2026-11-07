@@ -299,6 +299,7 @@ function addMessageElement(role, content, messageId, image, generationMs, totalT
         current.messages=current.messages.filter(message=>String(message.id)!==String(messageId));
         current.request=null;
         row.remove();
+        window.dispatchEvent(new Event('conversation-rendered'));
         if(!current.messages.length){
           messagesElement.classList.add('welcome-screen');
           messagesElement.append(welcomeElement);
@@ -531,6 +532,7 @@ function renderConversation({ preserveScroll = false } = {}) {
     const entranceOffset = new DOMMatrixReadOnly(getComputedStyle(last).transform).m42;
     messagesElement.scrollTo({ top: messagesElement.scrollTop + last.getBoundingClientRect().top - entranceOffset - messagesElement.getBoundingClientRect().top, behavior: 'instant' });
   } else messagesElement.scrollTo({ top: messagesElement.scrollHeight, behavior: 'instant' });
+  window.dispatchEvent(new Event('conversation-rendered'));
   retryRequest = current?.request || null;
   $('#retryButton').hidden = !retryRequest || retryRequest.status !== 'failed';
   if (retryRequest?.status === 'pending') {
@@ -1034,9 +1036,30 @@ $('#filesRefresh').addEventListener('click',()=>refreshFileLibrary('files'));
 $('#filesFilter').addEventListener('change',()=>refreshFileLibrary('files'));
 
 let previewVersion=0, previewFile=null, previewPage=1;
+let conversationImageGallery=null;
+function syncConversationImageArrows(){
+ const gallery=conversationImageGallery;
+ const enabled=!!(gallery&&gallery.session===epoch&&gallery.conversationId===current?.id&&previewFile?.kind==='image');
+ const index=enabled?gallery.files.findIndex(file=>file.id===previewFile.id):-1;
+ for(const [id,disabled] of [['conversationImagePrevious',index<=0],['conversationImageNext',index<0||index>=((gallery?.files.length||0)-1)]]){
+  const button=document.getElementById(id);button.hidden=!enabled||index<0;button.disabled=disabled;
+ }
+ $('#filePreviewDialog').classList.toggle('conversation-image-gallery',enabled&&index>=0);
+}
+function moveConversationImage(delta){
+ const gallery=conversationImageGallery;
+ if(!gallery||gallery.session!==epoch||gallery.conversationId!==current?.id)return;
+ const index=gallery.files.findIndex(file=>file.id===previewFile?.id),file=gallery.files[index+delta];
+ if(index>=0&&file)openFilePreview(file,1,gallery);
+}
+$('#conversationImagePrevious').addEventListener('click',()=>moveConversationImage(-1));
+$('#conversationImageNext').addEventListener('click',()=>moveConversationImage(1));
+$('#filePreviewDialog').addEventListener('close',()=>{conversationImageGallery=null;syncConversationImageArrows();});
+window.addEventListener('conversation-rendered',()=>{if(conversationImageGallery&&conversationImageGallery.conversationId!==current?.id){conversationImageGallery=null;syncConversationImageArrows();}});
 function clearFilePreview(){previewVersion++;previewFile=null;$('#filePreviewDownload').removeAttribute('href');$('#filePreviewImage').removeAttribute('src');$('#filePreviewImage').hidden=true;$('#filePreviewText').textContent='';$('#filePreviewText').hidden=true;$('#filePreviewPages').hidden=true;}
-async function openFilePreview(file,page=1){
+async function openFilePreview(file,page=1,gallery=null){
  const version=++previewVersion, session=epoch;previewFile=file;previewPage=page;
+ conversationImageGallery=gallery;syncConversationImageArrows();
  $('#filePreviewTitle').textContent=file.name;$('#filePreviewDownload').href='/api/files/'+file.id;$('#filePreviewDownload').download=file.name;$('#filePreviewStatus').textContent='Učitavanje pregleda…';
  $('#filePreviewImage').hidden=true;$('#filePreviewImage').removeAttribute('src');$('#filePreviewText').hidden=true;$('#filePreviewText').textContent='';$('#filePreviewPages').hidden=true;
  const dialog=$('#filePreviewDialog');if(!dialog.open)dialog.showModal();
@@ -1306,6 +1329,11 @@ function renderWorkspace(){
 }
 function highlightCurrentProject(){
  const selected=current?current.projectId:activeProject;
+ for(const row of document.querySelectorAll('#pinnedList .workspace-row')){
+  const active=row.dataset.dragKind==='conversation'?!!current&&row.dataset.dragId===current.id:row.dataset.dragKind==='project'&&!!selected&&row.dataset.dragId===selected;
+  row.classList.toggle('active',active);
+  const button=row.querySelector('.workspace-item');if(active)button?.setAttribute('aria-current','true');else button?.removeAttribute('aria-current');
+ }
  for(const row of document.querySelectorAll('#projectList .workspace-row')){
   const active=!!selected&&row.dataset.projectId===selected;row.classList.toggle('active',active);
   const button=row.querySelector('.workspace-item');if(active)button?.setAttribute('aria-current','true');else button?.removeAttribute('aria-current');
@@ -1550,3 +1578,24 @@ $('#internetOriginalView').addEventListener('change',async()=>{
  catch(error){if(session===epoch){syncInternetOriginalView(previous);$('#internetSettingsStatus').textContent=error.message;notice(error.message);}}
  finally{if(session===epoch)for(const id of ['webEnabled','internetDefault','internetFilter','internetOriginalView'])$('#'+id).disabled=isSending;}
 });
+
+// Keep account controls available without occupying the conversation list.
+(() => {
+ const pairs=[['sidebarAccountToggle','sidebarAccountMenu'],['sidebarApiToggle','sidebarApiMenu']];
+ const close=()=>pairs.forEach(([,id])=>document.getElementById(id).hidePopover());
+ for(const [toggleId,popupId] of pairs){
+  const toggle=document.getElementById(toggleId),popup=document.getElementById(popupId);
+  const place=()=>{const r=toggle.getBoundingClientRect();popup.style.left=Math.max(8,Math.min(r.left,innerWidth-popup.offsetWidth-8))+'px';popup.style.top=Math.max(8,r.top-popup.offsetHeight-8)+'px';};
+  popup.addEventListener('beforetoggle',event=>{if(event.newState==='open')requestAnimationFrame(place);});
+  popup.addEventListener('toggle',()=>{toggle.setAttribute('aria-expanded',String(popup.matches(':popover-open')));});
+  toggle.setAttribute('aria-controls',popupId);toggle.setAttribute('aria-expanded','false');
+  popup.addEventListener('click',event=>{if(event.target.closest('button'))popup.hidePopover();});
+ }
+ const paths={adminButton:'<circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6M17 15a5 5 0 0 1 4 5"/>',importButton:'<path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/>',passwordButton:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/>',logoutButton:'<path d="M9 4H4v16h5M10 12h11m-4-4 4 4-4 4"/>',googleLinkOpen:'<path d="m10 13 4-4M8 16l-1 1a4 4 0 0 1-6-6l4-4M16 8l1-1a4 4 0 0 1 6 6l-4 4"/>'};
+ for(const [id,path] of Object.entries(paths)){const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');icon.innerHTML=path;document.getElementById(id).prepend(icon);}
+ const status=document.getElementById('connectionStatus'),toggle=document.getElementById('sidebarApiToggle');
+ const sync=()=>{const text=status.textContent.trim();toggle.title='DeepSeek API: '+text;toggle.setAttribute('aria-label',toggle.title);toggle.style.setProperty('--api-status-color',/greš|gres|neuspe|nedostup|prekid/i.test(text)?'#dc2626':/povezivanje|spreman|povezan/i.test(text)?'#16a34a':'#d97706');};
+ new MutationObserver(sync).observe(status,{childList:true,characterData:true,subtree:true});sync();
+ window.addEventListener('resize',close);document.getElementById('sidebarToggle').addEventListener('click',close);
+ new MutationObserver(()=>{if(document.querySelector('.app-shell').hidden)close();}).observe(document.querySelector('.app-shell'),{attributes:true,attributeFilter:['hidden']});
+})();

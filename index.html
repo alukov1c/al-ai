@@ -56,6 +56,9 @@
           <div class="brand-mark" aria-hidden="true">AL </div>
           <div><strong>AL AI</strong><span>DeepSeek AI asistent</span></div>
         </div>
+        <button class="sidebar-toggle sidebar-new-chat" id="newChatButton" type="button" data-busy aria-label="Novi razgovor" title="Novi razgovor">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
         <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Sklopi bočni panel" aria-expanded="true" title="Toggle side panel">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <rect x="3" y="4" width="18" height="16" rx="2"></rect>
@@ -63,10 +66,6 @@
           </svg>
         </button>
       </div>
-
-      <button class="new-chat" id="newChatButton" type="button" data-busy>
-        <span aria-hidden="true">＋</span> Novi razgovor
-      </button>
 
       <button id="workspaceLibrary" class="sidebar-label category-label" type="button" data-busy><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v16M3 3h4a7 7 0 0 1 5 2 7 7 0 0 1 5-2h4v16h-4a7 7 0 0 0-5 2 7 7 0 0 0-5-2H3z"/></svg><span>Biblioteka</span></button>
       <div class="sidebar-label category-label"><button type="button" class="category-toggle" data-category="projects" aria-expanded="true" aria-controls="projectList projectAll"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Projekti</span><svg class="category-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button id="projectNew" type="button" data-busy aria-label="Novi projekat">＋</button></div><nav id="projectList" aria-label="Projekti"></nav><button id="projectAll" class="scope-button" type="button" data-busy>Svi razgovori</button>
@@ -76,7 +75,14 @@
       <nav class="history" id="history" aria-label="Istorija razgovora"></nav>
 
       <button id="moreHistory" type="button" data-busy hidden>Još razgovora</button>
-      <div class="account-controls">
+      <div class="sidebar-utilities" aria-label="Korisnik i API status">
+        <button id="sidebarAccountToggle" class="sidebar-utility-button" type="button" popovertarget="sidebarAccountMenu" aria-label="Korisnički meni" title="Korisnički meni">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>
+        </button>
+        <button id="sidebarApiToggle" class="sidebar-utility-button" type="button" popovertarget="sidebarApiMenu" aria-label="DeepSeek API: Spreman za povezivanje" title="DeepSeek API: Spreman za povezivanje">
+          <span class="status-dot" aria-hidden="true"></span>
+        </button>
+      <div class="account-controls sidebar-utility-popup" id="sidebarAccountMenu" popover>
         <strong id="accountName"></strong>
         <button id="adminButton" type="button" data-busy hidden>Korisnici</button>
         <button id="importButton" type="button" data-busy hidden>Uvezi lokalne razgovore</button>
@@ -85,9 +91,9 @@
         <button id="passwordButton" type="button" data-busy>Moja lozinka</button>
         <button id="logoutButton" type="button" data-busy>Odjavi se</button>
       </div>
-      <div class="sidebar-footer">
-        <div class="status-dot"></div>
+      <div class="sidebar-footer sidebar-utility-popup" id="sidebarApiMenu" popover>
         <div><strong>DeepSeek API</strong><span id="connectionStatus">Spreman za povezivanje</span></div>
+      </div>
       </div>
     </aside>
 
@@ -324,6 +330,8 @@
   <dialog id="filePreviewDialog" class="file-preview-dialog" aria-labelledby="filePreviewTitle">
     <div class="dialog-heading"><h2 id="filePreviewTitle">Pregled</h2><button id="filePreviewClose" type="button">Zatvori</button></div>
     <p id="filePreviewStatus" role="status"></p>
+    <button id="conversationImagePrevious" class="conversation-image-arrow previous" type="button" aria-label="Prethodna slika" title="Prethodna slika" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg></button>
+    <button id="conversationImageNext" class="conversation-image-arrow next" type="button" aria-label="Sledeća slika" title="Sledeća slika" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
     <div class="file-preview-content"><img id="filePreviewImage" alt="" hidden><pre id="filePreviewText" hidden></pre></div>
     <div id="filePreviewPages" class="file-card-actions" hidden><button id="filePreviewPrevious" type="button">Prethodna</button><span id="filePreviewPage"></span><button id="filePreviewNext" type="button">Sledeća</button></div>
     <footer class="file-preview-footer"><a id="filePreviewDownload" class="preview-download" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Preuzmi datoteku</a></footer>
@@ -341,6 +349,7 @@
   <script src="pdf-viewer.js" defer></script>
   <script src="web-browser.js" defer></script>
   <script src="explorer.js" defer></script>
+  <script src="conversation-navigation.js" defer></script>
   <script src="panel-resize.js" defer></script>
 </body>
 </html>
