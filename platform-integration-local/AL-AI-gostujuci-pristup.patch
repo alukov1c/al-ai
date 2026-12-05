@@ -1,0 +1,193 @@
+diff --git a/accounts.css b/accounts.css
+index 81dbcb7..3d3cae8 100644
+--- a/accounts.css
++++ b/accounts.css
+@@ -6,6 +6,8 @@
+ .account-form { display:grid; gap:14px; }
+ .account-form label { display:grid; gap:6px; font-size:13px; }
+ .account-form input { width:100%; padding:11px; border:1px solid var(--line); border-radius:9px; background:white; color:var(--text); font:inherit; }
++.account-form textarea { width:100%; padding:11px; border:1px solid var(--line); border-radius:9px; background:white; color:var(--text); font:inherit; resize:vertical; }
++.guest-answer { white-space:pre-wrap; overflow-wrap:anywhere; margin:0 0 14px; }
+ .account-form input:focus { outline:2px solid rgba(37,99,235,.4); outline-offset:2px; }
+ .account-form button, .account-dialog button, #documentTabsBar button, .pdf-window-actions button, .account-controls button, #moreHistory, #retryButton, .al-explorer .folder-toolbar button, .al-explorer .explorer-heading button {
+   padding:9px 12px; border:1px solid var(--line); border-radius:9px; background:#fff; color:#1d4ed8; cursor:pointer; font:inherit;
+diff --git a/server.js b/server.js
+index 9b19b7c..6c5cac4 100644
+--- a/server.js
++++ b/server.js
+@@ -298,6 +298,43 @@ function createApp({ pool, apiKey = '', fetchImpl = fetch, appOrigin, secureCook
+         if (request.headers.origin !== appOrigin) throw new HttpError(403, 'Zahtev mora poticati iz ove aplikacije.');
+         if (!binaryPdf&&!(request.headers['content-type'] || '').startsWith('application/json')) throw new HttpError(415, 'Očekuje se JSON zahtev.');
+       }
++      if (pathname === '/api/guest/chat' && ['GET', 'POST'].includes(request.method)) {
++        const address = trustProxy
++          ? (request.headers['x-forwarded-for'] || request.socket.remoteAddress || '').split(',').at(-1).trim()
++          : request.socket.remoteAddress || '';
++        const key = hashToken('guest-prompts:' + address);
++        const quota = async () => {
++          const result = await pool.query('SELECT used FROM guest_prompt_usage WHERE network_key=$1', [key]);
++          return 3 - (result.rows[0]?.used ?? 0);
++        };
++        if (!write) return sendJson(response, 200, { remaining: await quota() });
++        const guestData = await readJson(request, 16_384);
++        const prompt = text(guestData.prompt, 2000, 'Poruka');
++        let answer = clockAnswer(prompt);
++        if (!apiKey && !answer) throw new HttpError(503, 'DeepSeek pristup nije podešen na serveru.');
++        const reserved = await pool.query(`
++          INSERT INTO guest_prompt_usage(network_key,used) VALUES($1,1)
++          ON CONFLICT(network_key) DO UPDATE SET used=guest_prompt_usage.used+1
++          WHERE guest_prompt_usage.used<3 RETURNING used`, [key]);
++        if (!reserved.rowCount) return sendJson(response, 429, { remaining: 0, error: 'Iskorišćena su tri gostujuća prompta.' });
++        try {
++          if (!answer) {
++            const upstream = await fetchImpl('https://api.deepseek.com/chat/completions', {
++              method: 'POST',
++              headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
++              body: JSON.stringify({ model: 'deepseek-flash', messages: [timeContext(), { role: 'user', content: prompt }], max_tokens: 1024, stream: false, thinking: { type: 'disabled' } }),
++              signal: AbortSignal.timeout(30_000)
++            });
++            if (!upstream.ok) throw new Error();
++            answer = (await upstream.json()).choices?.[0]?.message?.content;
++            if (typeof answer !== 'string' || !answer.trim()) throw new Error();
++          }
++        } catch {
++          await pool.query('UPDATE guest_prompt_usage SET used=used-1 WHERE network_key=$1', [key]);
++          throw new HttpError(502, 'Odgovor nije završen. Pokušajte ponovo.');
++        }
++        return sendJson(response, 200, { answer, remaining: await quota() });
++      }
+       let data={};if(binaryPdf){uploadUser=await authenticate(request);if(request.headers['x-csrf-token']!==uploadUser.csrf_token)throw new HttpError(403,'Osvežite stranicu i pokušajte ponovo.');try{data={name:decodeURIComponent(request.headers['x-pdf-name']||''),projectId:request.headers['x-project-id']||null};}catch{throw new HttpError(400,'Neispravan naziv PDF-a.');}pdfBuffer=await readPdfBytes(request);}else data=write?await readJson(request,['/api/attachments/extract','/api/pdf-imports'].includes(pathname)?41_000_000:5_000_000):{};
+       if (pathname.startsWith('/api/google/')) return sendJson(response, 200, await googleAuth(pathname, request, response, data));
+       if (pathname === '/api/login' && request.method === 'POST') {
+diff --git a/app.js b/app.js
+index 156bb5a..3993d6b 100644
+--- a/app.js
++++ b/app.js
+@@ -127,6 +127,7 @@ function signedOut(message = '') {
+   document.querySelectorAll('dialog[open]').forEach((dialog) => dialog.close());
+   appShell.hidden = true;
+   $('#loginPanel').hidden = false;
++  $('#loginOptions').hidden = false;
+   $('#pendingPanel').hidden = true;
+   $('#googleLinkForm').reset();
+   $('#googleLinkButton').replaceChildren();
+@@ -660,6 +661,10 @@ async function enterApp(result) {
+   restoreSidebarSections();
+   csrfToken = result.csrfToken;
+   $('#loginPanel').hidden = true;
++  $('#guestAccess').hidden = true;
++  $('#guestAnswer').textContent = '';
++  $('#guestAnswer').hidden = true;
++  $('#guestForm').reset();
+   $('#pendingPanel').hidden = result.user.approvalState !== 'pending';
+   appShell.hidden = result.user.approvalState !== 'approved';
+   $('#passwordButton').hidden = !result.user.hasPassword;
+@@ -915,13 +920,66 @@ $('#googleLinkForm').addEventListener('submit', async (event) => {
+   try { await prepareGoogle(true, $('#googleLinkPassword').value); }
+   finally { $('#googleLinkPassword').value = ''; $('#googleLinkSubmit').disabled = false; }
+ });
++function showGuestQuota(remaining) {
++  $('#guestAccess').hidden = false;
++  $('#guestRemaining').textContent = 'Preostali promptovi: ' + remaining + ' od 3.';
++  $('#guestForm').hidden = remaining === 0;
++  if (remaining === 0) {
++    $('#guestRemaining').textContent += ' Prijavite se ili zatražite nalog za nastavak.';
++    $('#loginOptions').hidden = false;
++    $('#guestLogin').hidden = true;
++  }
++}
++$('#guestLogin').addEventListener('click', () => {
++  $('#loginOptions').hidden = false;
++  $('#guestLogin').hidden = true;
++  $('#loginUsername').focus();
++});
++$('#guestForm').addEventListener('submit', async (event) => {
++  event.preventDefault();
++  const prompt = $('#guestPrompt');
++  const button = $('#guestSubmit');
++  const status = $('#guestError');
++  if (button.disabled || !prompt.value.trim()) return;
++  const requestEpoch = epoch;
++  button.disabled = true;
++  status.hidden = true;
++  try {
++    const result = await api('/api/guest/chat', 'POST', { prompt: prompt.value });
++    if (requestEpoch !== epoch) return;
++    $('#guestAnswer').textContent = result.answer;
++    $('#guestAnswer').hidden = false;
++    prompt.value = '';
++    showGuestQuota(result.remaining);
++  } catch (error) {
++    if (requestEpoch !== epoch) return;
++    if (error.status === 429) showGuestQuota(0);
++    else {
++      status.textContent = error.message;
++      status.hidden = false;
++    }
++  } finally {
++    button.disabled = false;
++  }
++});
+ (async () => {
+   try {
+     const config = await api('/api/config');
+     googleClientId = config.googleClientId;
+     $('#googleSection').hidden = !googleClientId;
+     try { await enterApp(await api('/api/me')); }
+-    catch (error) { if (currentUser) notice(error.message); }
++    catch (error) {
++      if (currentUser) notice(error.message);
++      else if (error.status === 401) {
++        const guestEpoch = epoch;
++        api('/api/guest/chat').then(({ remaining }) => {
++          if (guestEpoch !== epoch || currentUser) return;
++          $('#loginOptions').hidden = remaining > 0;
++          $('#guestLogin').hidden = remaining === 0;
++          showGuestQuota(remaining);
++        }).catch(() => {});
++      }
++    }
+     if (!currentUser && googleClientId && googleVersion === 0) await prepareGoogle();
+   } catch { $('#loginError').textContent = 'Server nije dostupan. Osvežite stranicu i pokušajte ponovo.'; }
+ })();
+diff --git a/index.html b/index.html
+index f3bde28..834de68 100644
+--- a/index.html
++++ b/index.html
+@@ -20,6 +20,18 @@
+   <section class="login-panel" id="loginPanel">
+     <div class="account-card">
+       <h1>A-L AI</h1>
++      <section id="guestAccess" aria-label="Gostujući pristup" hidden>
++        <p id="guestRemaining" role="status"></p>
++        <div id="guestAnswer" class="guest-answer" aria-live="polite" hidden></div>
++        <form id="guestForm" class="account-form" hidden>
++          <label>Prompt za A-L AI<textarea id="guestPrompt" maxlength="2000" rows="3" required></textarea></label>
++          <button id="guestSubmit" type="submit">Pošalji</button>
++        </form>
++        <p id="guestError" class="form-message" role="alert" hidden></p>
++        <p><a href="https://al-market.onrender.com/m1">A-L market</a></p>
++        <p><button id="guestLogin" type="button" hidden>Prijava i otvaranje naloga</button></p>
++      </section>
++      <div id="loginOptions">
+       <p>Prijavite se za korišćenje aplikacije.</p>
+       <div id="googleSection" hidden>
+         <div id="googleButton"></div>
+@@ -35,6 +47,7 @@
+       </form>
+       <p id="loginError" class="form-message" role="alert"></p>
+       <p>Nalog otvara administrator aplikacije. Nemate nalog? Zatražite ga od administratora putem imejla: <strong>a.lukovic26@gmail.com</strong>.</p>
++      </div>
+       <p><a href="https://a-lukovic.web.app/profil/profil.html">Nazad na veb profil.</a></p>
+       <p><a id="o-a"href="https://a-lukovic.web.app/gui.html">Nazad na odabir aplikacija.</a></p>
+     </div>
+diff --git a/migrations/021_guest_prompts.sql b/migrations/021_guest_prompts.sql
+new file mode 100644
+index 0000000..f11f948
+--- /dev/null
++++ b/migrations/021_guest_prompts.sql
+@@ -0,0 +1,4 @@
++CREATE TABLE guest_prompt_usage (
++  network_key text PRIMARY KEY,
++  used integer NOT NULL CHECK (used BETWEEN 0 AND 3)
++);

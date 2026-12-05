@@ -1,0 +1,441 @@
+diff --git a/index.html b/index.html
+index f3bde28..4541453 100644
+--- a/index.html
++++ b/index.html
+@@ -11,15 +11,41 @@
+   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+   <link rel="stylesheet" href="stil.css">
+   <link rel="stylesheet" href="accounts.css">
++  <link rel="stylesheet" href="/platform-navigation.css">
++  <script src="/platform-navigation.js" defer></script>
+   <link rel="stylesheet" href="/vendor/katex/katex.min.css">
+ </head>
+ <body>
+   <div class="ambient ambient-one"></div>
+   <div class="ambient ambient-two"></div>
+ 
++  <nav id="platformNav" aria-label="Navigacija kroz A-L platformu">
++    <a id="platformHome" title="Početak" aria-label="Početak"></a>
++    <button id="platformToggle" type="button" aria-controls="platformLinks"></button>
++    <div id="platformLinks"></div>
++  </nav>
++  <footer id="platformStatus" aria-label="Status A-L platforme">
++    <time id="platformClock"></time>
++    <span class="platform-current"><span>Trenutno otvorena aplikacija</span><img src="/AL-AI.svg" alt=""><strong>A-L AI</strong></span>
++    <button id="platformRefresh" type="button" title="Osveži stranicu" aria-label="Osveži stranicu">
++      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 7v5h-5m5 0a8 8 0 1 0-2 5"/></svg>
++    </button>
++  </footer>
+   <section class="login-panel" id="loginPanel">
+     <div class="account-card">
+       <h1>A-L AI</h1>
++      <section id="guestAccess" aria-labelledby="guestProfileTitle" hidden>
++        <h2 id="guestProfileTitle">Gostujući profil</h2>
++        <p id="guestRemaining" role="status"></p>
++        <div id="guestAnswer" class="guest-answer" aria-live="polite" hidden></div>
++        <form id="guestForm" class="account-form" hidden>
++          <label>Prompt za A-L AI<textarea id="guestPrompt" maxlength="2000" rows="3" required></textarea></label>
++          <button id="guestSubmit" type="submit">Pošalji</button>
++        </form>
++        <p id="guestError" class="form-message" role="alert" hidden></p>
++        <p><button id="guestLogin" type="button" hidden>Prijava i otvaranje naloga</button></p>
++      </section>
++      <div id="loginOptions">
+       <p>Prijavite se za korišćenje aplikacije.</p>
+       <div id="googleSection" hidden>
+         <div id="googleButton"></div>
+@@ -35,6 +61,7 @@
+       </form>
+       <p id="loginError" class="form-message" role="alert"></p>
+       <p>Nalog otvara administrator aplikacije. Nemate nalog? Zatražite ga od administratora putem imejla: <strong>a.lukovic26@gmail.com</strong>.</p>
++      </div>
+       <p><a href="https://a-lukovic.web.app/profil/profil.html">Nazad na veb profil.</a></p>
+       <p><a id="o-a"href="https://a-lukovic.web.app/gui.html">Nazad na odabir aplikacija.</a></p>
+     </div>
+@@ -101,27 +128,6 @@
+       <header class="topbar">
+         <button class="icon-button menu-button" id="menuButton" type="button" aria-label="Otvori meni">☰</button>
+         <div class="model-info"><span>Aktivni model</span><strong id="modelName">V4.1 Flash · Chat</strong></div>
+-        <button class="app-menu-toggle" id="appMenuToggle" type="button" aria-label="Otvori meni aplikacija" aria-expanded="false" aria-controls="appMenu" title="A-L aplikacije">
+-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"></rect><rect x="14" y="4" width="6" height="6" rx="1"></rect><rect x="4" y="14" width="6" height="6" rx="1"></rect><rect x="14" y="14" width="6" height="6" rx="1"></rect></svg>
+-        </button>
+-        <nav class="app-menu" id="appMenu" aria-label="A-L aplikacije">
+-          <a href="https://a-lukovic.web.app/profil/profil.html" title="A-L profil">
+-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"></circle><path d="M5.5 20c.7-4 3-6 6.5-6s5.8 2 6.5 6"></path></svg>
+-            <span>A-L profil</span>
+-          </a>
+-          <a href="https://a-lukovic.web.app/gui.html" title="A-L portfolio">
+-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"></rect><path d="M8 6V4h8v2M3 11h18M10 11v2h4v-2"></path></svg>
+-            <span>A-L portfolio</span>
+-          </a>
+-          <a href="https://al-market.onrender.com/m1" title="A-L market">
+-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V9M10 18V5M16 18v-7M22 18V3"></path><path d="m3 12 6-4 6 2 7-6"></path></svg>
+-            <span>A-L market</span>
+-          </a>
+-          <a href="https://a-lukovic.web.app/radovi/radovi.html" title="A-L istraživanja">
+-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"></path><path d="M7.5 15h9"></path></svg>
+-            <span>A-L istraživanja</span>
+-          </a>
+-        </nav>
+         <div class="topbar-options"><button id="settingsButton" class="settings-button" type="button" data-busy aria-label="Podešavanja" title="Podešavanja"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 3-.5 2.3-2 1.2-2.3-.7-2 3.4L4 11v2l-1.8 1.8 2 3.4 2.3-.7 2 1.2L9 21h4l.5-2.3 2-1.2 2.3.7 2-3.4L18 13v-2l1.8-1.8-2-3.4-2.3.7-2-1.2L13 3z"/><circle cx="11" cy="12" r="3"/></svg></button>
+         <select id="modelSelect" data-busy aria-label="Izaberi model">
+           <option value="deepseek-flash">V4.1 Flash · Chat</option>
+diff --git a/app.js b/app.js
+index 156bb5a..715a325 100644
+--- a/app.js
++++ b/app.js
+@@ -10,8 +10,6 @@ const historyElement = $('#history');
+ const sidebar = $('#sidebar');
+ const appShell = $('.app-shell');
+ const sidebarToggle = $('#sidebarToggle');
+-const appMenu = $('#appMenu');
+-const appMenuToggle = $('#appMenuToggle');
+ const STORAGE_KEY = 'al-ai-conversations';
+ let conversations = [];
+ let activeId = null;
+@@ -127,6 +125,7 @@ function signedOut(message = '') {
+   document.querySelectorAll('dialog[open]').forEach((dialog) => dialog.close());
+   appShell.hidden = true;
+   $('#loginPanel').hidden = false;
++  $('#loginOptions').hidden = false;
+   $('#pendingPanel').hidden = true;
+   $('#googleLinkForm').reset();
+   $('#googleLinkButton').replaceChildren();
+@@ -660,6 +659,10 @@ async function enterApp(result) {
+   restoreSidebarSections();
+   csrfToken = result.csrfToken;
+   $('#loginPanel').hidden = true;
++  $('#guestAccess').hidden = true;
++  $('#guestAnswer').textContent = '';
++  $('#guestAnswer').hidden = true;
++  $('#guestForm').reset();
+   $('#pendingPanel').hidden = result.user.approvalState !== 'pending';
+   appShell.hidden = result.user.approvalState !== 'approved';
+   $('#passwordButton').hidden = !result.user.hasPassword;
+@@ -818,24 +821,6 @@ function setSidebarState(open) {
+   sidebarToggle.setAttribute('aria-label', open ? 'Sklopi bočni panel' : 'Otvori bočni panel');
+ }
+ 
+-function setAppMenuState(open) {
+-  appMenu.classList.toggle('open', open);
+-  appMenuToggle.setAttribute('aria-expanded', String(open));
+-  appMenuToggle.setAttribute('aria-label', open ? 'Zatvori meni aplikacija' : 'Otvori meni aplikacija');
+-}
+-
+-appMenuToggle.addEventListener('click', (event) => {
+-  event.stopPropagation();
+-  setAppMenuState(!appMenu.classList.contains('open'));
+-});
+-appMenu.addEventListener('click', (event) => event.stopPropagation());
+-document.addEventListener('click', () => setAppMenuState(false));
+-document.addEventListener('keydown', (event) => {
+-  if (event.key === 'Escape') setAppMenuState(false);
+-});
+-window.addEventListener('resize', () => {
+-  if (window.innerWidth > 700) setAppMenuState(false);
+-});
+ 
+ sidebarToggle.addEventListener('click', () => setSidebarState(false));
+ document.querySelector('#menuButton').addEventListener('click', () => {
+@@ -915,13 +900,66 @@ $('#googleLinkForm').addEventListener('submit', async (event) => {
+   try { await prepareGoogle(true, $('#googleLinkPassword').value); }
+   finally { $('#googleLinkPassword').value = ''; $('#googleLinkSubmit').disabled = false; }
+ });
++function showGuestQuota(remaining) {
++  $('#guestAccess').hidden = false;
++  $('#guestRemaining').textContent = 'Preostali promptovi: ' + remaining + ' od 3.';
++  $('#guestForm').hidden = remaining === 0;
++  if (remaining === 0) {
++    $('#guestRemaining').textContent += ' Prijavite se ili zatražite nalog za nastavak.';
++    $('#loginOptions').hidden = false;
++    $('#guestLogin').hidden = true;
++  }
++}
++$('#guestLogin').addEventListener('click', () => {
++  $('#loginOptions').hidden = false;
++  $('#guestLogin').hidden = true;
++  $('#loginUsername').focus();
++});
++$('#guestForm').addEventListener('submit', async (event) => {
++  event.preventDefault();
++  const prompt = $('#guestPrompt');
++  const button = $('#guestSubmit');
++  const status = $('#guestError');
++  if (button.disabled || !prompt.value.trim()) return;
++  const requestEpoch = epoch;
++  button.disabled = true;
++  status.hidden = true;
++  try {
++    const result = await api('/api/guest/chat', 'POST', { prompt: prompt.value });
++    if (requestEpoch !== epoch) return;
++    $('#guestAnswer').textContent = result.answer;
++    $('#guestAnswer').hidden = false;
++    prompt.value = '';
++    showGuestQuota(result.remaining);
++  } catch (error) {
++    if (requestEpoch !== epoch) return;
++    if (error.status === 429) showGuestQuota(0);
++    else {
++      status.textContent = error.message;
++      status.hidden = false;
++    }
++  } finally {
++    button.disabled = false;
++  }
++});
+ (async () => {
+   try {
+     const config = await api('/api/config');
+     googleClientId = config.googleClientId;
+     $('#googleSection').hidden = !googleClientId;
+     try { await enterApp(await api('/api/me')); }
+-    catch (error) { if (currentUser) notice(error.message); }
++    catch (error) {
++      if (currentUser) notice(error.message);
++      else if (error.status === 401) {
++        const guestEpoch = epoch;
++        api('/api/guest/chat').then(({ remaining }) => {
++          if (guestEpoch !== epoch || currentUser) return;
++          $('#loginOptions').hidden = remaining > 0;
++          $('#guestLogin').hidden = remaining === 0;
++          showGuestQuota(remaining);
++        }).catch(() => {});
++      }
++    }
+     if (!currentUser && googleClientId && googleVersion === 0) await prepareGoogle();
+   } catch { $('#loginError').textContent = 'Server nije dostupan. Osvežite stranicu i pokušajte ponovo.'; }
+ })();
+diff --git a/server.js b/server.js
+index 9b19b7c..444b6f1 100644
+--- a/server.js
++++ b/server.js
+@@ -41,6 +41,8 @@ async function firstConversationTitle(client, userId, conversationId, prompt) {
+ }
+ 
+ const publicFiles = new Map([
++  ['/platform-navigation.js', ['platform-navigation.js', 'text/javascript; charset=utf-8']],
++  ['/platform-navigation.css', ['platform-navigation.css', 'text/css; charset=utf-8']],
+   ['/', ['index.html', 'text/html; charset=utf-8']],
+   ['/index.html', ['index.html', 'text/html; charset=utf-8']],
+   ['/stil.css', ['stil.css', 'text/css; charset=utf-8']],
+@@ -298,6 +300,43 @@ function createApp({ pool, apiKey = '', fetchImpl = fetch, appOrigin, secureCook
+         if (request.headers.origin !== appOrigin) throw new HttpError(403, 'Zahtev mora poticati iz ove aplikacije.');
+         if (!binaryPdf&&!(request.headers['content-type'] || '').startsWith('application/json')) throw new HttpError(415, 'Očekuje se JSON zahtev.');
+       }
++      if (pathname === '/api/guest/chat' && ['GET', 'POST'].includes(request.method)) {
++        const address = trustProxy
++          ? (request.headers['x-forwarded-for'] || request.socket.remoteAddress || '').split(',').at(-1).trim()
++          : request.socket.remoteAddress || '';
++        const key = hashToken('guest-prompts:' + address);
++        const quota = async () => {
++          const result = await pool.query('SELECT used FROM guest_prompt_usage WHERE network_key=$1', [key]);
++          return 3 - (result.rows[0]?.used ?? 0);
++        };
++        if (!write) return sendJson(response, 200, { remaining: await quota() });
++        const guestData = await readJson(request, 16_384);
++        const prompt = text(guestData.prompt, 2000, 'Poruka');
++        let answer = clockAnswer(prompt);
++        if (!apiKey && !answer) throw new HttpError(503, 'DeepSeek pristup nije podešen na serveru.');
++        const reserved = await pool.query(`
++          INSERT INTO guest_prompt_usage(network_key,used) VALUES($1,1)
++          ON CONFLICT(network_key) DO UPDATE SET used=guest_prompt_usage.used+1
++          WHERE guest_prompt_usage.used<3 RETURNING used`, [key]);
++        if (!reserved.rowCount) return sendJson(response, 429, { remaining: 0, error: 'Iskorišćena su tri gostujuća prompta.' });
++        try {
++          if (!answer) {
++            const upstream = await fetchImpl('https://api.deepseek.com/chat/completions', {
++              method: 'POST',
++              headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
++              body: JSON.stringify({ model: 'deepseek-flash', messages: [timeContext(), { role: 'user', content: prompt }], max_tokens: 1024, stream: false, thinking: { type: 'disabled' } }),
++              signal: AbortSignal.timeout(30_000)
++            });
++            if (!upstream.ok) throw new Error();
++            answer = (await upstream.json()).choices?.[0]?.message?.content;
++            if (typeof answer !== 'string' || !answer.trim()) throw new Error();
++          }
++        } catch {
++          await pool.query('UPDATE guest_prompt_usage SET used=used-1 WHERE network_key=$1', [key]);
++          throw new HttpError(502, 'Odgovor nije završen. Pokušajte ponovo.');
++        }
++        return sendJson(response, 200, { answer, remaining: await quota() });
++      }
+       let data={};if(binaryPdf){uploadUser=await authenticate(request);if(request.headers['x-csrf-token']!==uploadUser.csrf_token)throw new HttpError(403,'Osvežite stranicu i pokušajte ponovo.');try{data={name:decodeURIComponent(request.headers['x-pdf-name']||''),projectId:request.headers['x-project-id']||null};}catch{throw new HttpError(400,'Neispravan naziv PDF-a.');}pdfBuffer=await readPdfBytes(request);}else data=write?await readJson(request,['/api/attachments/extract','/api/pdf-imports'].includes(pathname)?41_000_000:5_000_000):{};
+       if (pathname.startsWith('/api/google/')) return sendJson(response, 200, await googleAuth(pathname, request, response, data));
+       if (pathname === '/api/login' && request.method === 'POST') {
+diff --git a/accounts.css b/accounts.css
+index 81dbcb7..3d3cae8 100644
+--- a/accounts.css
++++ b/accounts.css
+@@ -6,6 +6,8 @@
+ .account-form { display:grid; gap:14px; }
+ .account-form label { display:grid; gap:6px; font-size:13px; }
+ .account-form input { width:100%; padding:11px; border:1px solid var(--line); border-radius:9px; background:white; color:var(--text); font:inherit; }
++.account-form textarea { width:100%; padding:11px; border:1px solid var(--line); border-radius:9px; background:white; color:var(--text); font:inherit; resize:vertical; }
++.guest-answer { white-space:pre-wrap; overflow-wrap:anywhere; margin:0 0 14px; }
+ .account-form input:focus { outline:2px solid rgba(37,99,235,.4); outline-offset:2px; }
+ .account-form button, .account-dialog button, #documentTabsBar button, .pdf-window-actions button, .account-controls button, #moreHistory, #retryButton, .al-explorer .folder-toolbar button, .al-explorer .explorer-heading button {
+   padding:9px 12px; border:1px solid var(--line); border-radius:9px; background:#fff; color:#1d4ed8; cursor:pointer; font:inherit;
+diff --git a/platform-navigation.js b/platform-navigation.js
+new file mode 100644
+index 0000000..e5e12d3
+--- /dev/null
++++ b/platform-navigation.js
+@@ -0,0 +1,60 @@
++(() => {
++    const pages = [
++        ['profil', 'A-L profil', '/profil/profil.html', '<circle cx="12" cy="8" r="3"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>'],
++        ['portfolio', 'A-L portfolio', '/gui.html', '<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 13h18m-11 0v2h4v-2"/>'],
++        ['ai', 'A-L AI', '/', ''],
++        ['market', 'A-L market', 'https://al-market.onrender.com/m1', '<path d="M3 3v18h18M6 16l5-6 4 3 6-8m-5 0h5v5"/>'],
++        ['blog', 'A-L blog', '/blog/blog.html', '<path d="M5 3h14v18H5zM8 8h8m-8 4h8m-8 4h5"/>'],
++        ['istrazivanja', 'A-L istraživanja', '/radovi/radovi.html', '<path d="M9 3h6m-5 0v7l-6 9a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2l-6-9V3M8 15h8"/>'],
++        ['btc-h', 'BTC-H', 'https://btc-kalkulator.web.app/gui.html', '<path d="M3 18l4-8 4 5 4-10 6 8M3 21h18"/>'],
++        ['btc-nalozi', 'BTC-nalozi', '/btc-ap/btc.html', '<path d="M7 3v4m0 7v7m10-18v7m0 7v4"/><rect x="4" y="7" width="6" height="7" rx="1"/><rect x="14" y="10" width="6" height="7" rx="1"/>'],
++        ['iot', 'IoT-EPP-t', 'https://iot-epp-t.web.app/gui.html', '<circle cx="12" cy="12" r="2"/><path d="M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10M4 4a11 11 0 0 0 0 16M20 4a11 11 0 0 1 0 16"/>'],
++    ];
++
++    const firebase = 'https://a-lukovic.web.app';
++    const icon = (paths) => paths
++        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>'
++        : '<img src="/AL-AI.svg" alt="">';
++    const label = (name, paths) => icon(paths) + '<span>' + name + '</span>';
++    const navigation = document.getElementById('platformNav');
++    const links = document.getElementById('platformLinks');
++    const toggle = document.getElementById('platformToggle');
++    const home = document.getElementById('platformHome');
++    home.href = firebase + '/gui.html';
++    home.innerHTML = label('Početak', '<path d="m3 11 9-8 9 8M5 10v11h5v-6h4v6h5V10"/>');
++    for (const [id, name, url, paths] of pages) {
++        const link = document.createElement('a');
++        link.href = id !== 'ai' && url.startsWith('/') ? firebase + url : url;
++        link.title = name;
++        link.setAttribute('aria-label', name);
++        if (id === 'ai') link.setAttribute('aria-current', 'page');
++        link.innerHTML = label(name, paths);
++        links.append(link);
++    }
++    function setExpanded(expanded) {
++        navigation.classList.toggle('expanded', expanded);
++        toggle.setAttribute('aria-expanded', String(expanded));
++        const name = expanded ? 'Skupi traku' : 'Proširi traku';
++        toggle.setAttribute('aria-label', name);
++        toggle.title = name;
++        toggle.innerHTML = label(name, expanded ? '<path d="m15 5-7 7 7 7"/>' : '<path d="m9 5 7 7-7 7"/>');
++    }
++    setExpanded(false);
++    toggle.addEventListener('click', () => setExpanded(toggle.getAttribute('aria-expanded') !== 'true'));
++    navigation.addEventListener('keydown', (event) => {
++        if (event.key === 'Escape') {
++            setExpanded(false);
++            toggle.focus();
++        }
++    });
++    const clock = document.getElementById('platformClock');
++    const format = new Intl.DateTimeFormat('sr-Latn-RS', { timeStyle: 'medium', timeZone: 'Europe/Belgrade' });
++    function updateClock() {
++        const now = new Date();
++        clock.dateTime = now.toISOString();
++        clock.textContent = format.format(now);
++    }
++    updateClock();
++    setInterval(updateClock, 1000);
++    document.getElementById('platformRefresh').addEventListener('click', () => location.reload());
++})();
+diff --git a/platform-navigation.css b/platform-navigation.css
+new file mode 100644
+index 0000000..41a0af8
+--- /dev/null
++++ b/platform-navigation.css
+@@ -0,0 +1,82 @@
++:root {
++    --platform-rail: 44px;
++    --platform-status: 32px;
++}
++body { padding-left: var(--platform-rail); }
++#platformNav, #platformStatus {
++    position: fixed;
++    z-index: 100;
++    color: #17477e;
++    background: linear-gradient(135deg, #fff, #e9f4ff);
++    border-color: #c8def4;
++    border-style: solid;
++}
++#platformNav {
++    inset: 0 auto var(--platform-status) 0;
++    width: var(--platform-rail);
++    padding: 4px;
++    border-width: 0 1px 0 0;
++    overflow: auto;
++    scrollbar-width: thin;
++}
++#platformNav.expanded { width: min(190px, 70vw); box-shadow: 4px 0 16px #17477e20; }
++#platformNav a, #platformNav button, #platformRefresh {
++    display: flex;
++    align-items: center;
++    gap: 8px;
++    width: 100%;
++    min-height: 32px;
++    padding: 5px 7px;
++    border: 0;
++    border-radius: 7px;
++    background: transparent;
++    color: inherit;
++    text-decoration: none;
++    text-align: left;
++    font: inherit;
++    cursor: pointer;
++}
++#platformNav a:hover, #platformNav button:hover, #platformRefresh:hover,
++#platformNav [aria-current="page"] { background: #d7ebff; color: #124d94; }
++#platformNav svg, #platformNav img, #platformStatus svg, #platformStatus img {
++    width: 19px;
++    height: 19px;
++    flex: 0 0 19px;
++}
++#platformNav:not(.expanded) span { display: none; }
++#platformHome { position: relative; }
++#platformHome::after {
++    content: "";
++    position: absolute;
++    inset: 3px 4px auto auto;
++    width: 6px;
++    height: 6px;
++    border-radius: 50%;
++    background: #219b5e;
++}
++#platformStatus {
++    inset: auto 0 0;
++    height: var(--platform-status);
++    display: flex;
++    align-items: center;
++    gap: 8px;
++    padding: 0 7px;
++    border-width: 1px 0 0;
++    font-size: 12px;
++}
++#platformClock { flex: none; font-variant-numeric: tabular-nums; }
++.platform-current { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
++.platform-current > span::after { content: ":"; }
++#platformRefresh { width: auto; min-height: 28px; margin-left: auto; padding: 3px; }
++body .app-shell, body .chat-panel {
++    height: calc(100dvh - var(--platform-status));
++    max-height: calc(100dvh - var(--platform-status));
++}
++body .app-shell { width: 100%; }
++body .login-panel { min-height: calc(100dvh - var(--platform-status)); padding-bottom: calc(24px + var(--platform-status)); }
++#guestProfileTitle { color: var(--blue); font-size: 17px; }
++@media (max-width: 430px) {
++    #platformStatus { font-size: 10px; gap: 5px; }
++    .platform-current { gap: 3px; }
++}
++
+diff --git a/migrations/021_guest_prompts.sql b/migrations/021_guest_prompts.sql
+new file mode 100644
+index 0000000..f11f948
+--- /dev/null
++++ b/migrations/021_guest_prompts.sql
+@@ -0,0 +1,4 @@
++CREATE TABLE guest_prompt_usage (
++  network_key text PRIMARY KEY,
++  used integer NOT NULL CHECK (used BETWEEN 0 AND 3)
++);

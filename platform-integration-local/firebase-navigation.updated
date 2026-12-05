@@ -1,0 +1,209 @@
+(function () {
+    const chip = '/profil/ico/AL-AI.svg';
+    const stavke = [
+        ['profil', 'A-L profil', '/profil/profil.html', '<circle cx="12" cy="8" r="3"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>'],
+        ['portfolio', 'A-L portfolio', '/gui.html', '<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 13h18m-11 0v2h4v-2"/>'],
+        ['ai', 'A-L AI', 'https://al-ai-ach6.onrender.com/', ''],
+        ['market', 'A-L market', 'https://al-market.onrender.com/m1', '<path d="M3 3v18h18M6 16l5-6 4 3 6-8m-5 0h5v5"/>'],
+        ['blog', 'A-L blog', '/blog/blog.html', '<path d="M5 3h14v18H5zM8 8h8m-8 4h8m-8 4h5"/>'],
+        ['istrazivanja', 'A-L istraživanja', '/radovi/radovi.html', '<path d="M9 3h6m-5 0v7l-6 9a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2l-6-9V3M8 15h8"/>'],
+        ['btc-h', 'BTC-H', 'https://btc-kalkulator.web.app/gui.html', '<path d="M3 18l4-8 4 5 4-10 6 8M3 21h18"/>'],
+        ['btc-nalozi', 'BTC-nalozi', '/btc-ap/btc.html', '<path d="M7 3v4m0 7v7m10-18v7m0 7v4"/><rect x="4" y="7" width="6" height="7" rx="1"/><rect x="14" y="10" width="6" height="7" rx="1"/>'],
+        ['iot', 'IoT-EPP-t', 'https://iot-epp-t.web.app/gui.html', '<circle cx="12" cy="12" r="2"/><path d="M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10M4 4a11 11 0 0 0 0 16M20 4a11 11 0 0 1 0 16"/>'],
+        ['kontakt', 'Kontakt', '/kontakt/kontakt.html', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'],
+        ['donacije', 'Donacije', '/donacije/donacije.html', '<path d="M20.8 9c0 4.2-8.8 9.5-8.8 9.5S3.2 13.2 3.2 9a4.3 4.3 0 0 1 8.8-.5 4.3 4.3 0 0 1 8.8.5Z"/>']
+    ];
+    const marketStavka = stavke.find(([id]) => id === 'market');
+    const market = new URL(marketStavka[2]);
+    const porekloRoditelja = location.ancestorOrigins?.[0] ||
+        (document.referrer ? new URL(document.referrer).origin : '');
+    if (window.parent !== window && porekloRoditelja === market.origin) {
+        document.documentElement.classList.add('al-nav-objedinjeno');
+        return;
+    }
+
+    const nav = document.createElement('nav');
+    const spoljniOkvir = document.getElementById('al-spoljni-segment');
+    const segment = new URLSearchParams(location.search).get('segment');
+    if (spoljniOkvir && segment === 'market') {
+        location.replace(market.href);
+        return;
+    }
+
+    const spoljnaStavka = spoljniOkvir && stavke.find(([id, , url]) =>
+        id === segment && id !== 'ai' && url.startsWith('https://'));
+    let objedinjeno = procitaj('al-navigacija-rezim') !== 'klasicni';
+    let prosireno = procitaj('al-navigacija-sirina') === 'prosirena';
+    let okvir;
+    let intervalSata;
+
+    const aktivnaStavka = spoljnaStavka || stavke.find(([id, , url]) =>
+        location.pathname === url || (id === 'btc-nalozi' && location.pathname.startsWith('/btc-ap/')));
+
+    function procitaj(kljuc) {
+        try {
+            return localStorage.getItem(kljuc);
+        } catch {
+            return null;
+        }
+    }
+
+    function sacuvaj(kljuc, vrednost) {
+        try {
+            localStorage.setItem(kljuc, vrednost);
+        } catch {
+            // Promena ostaje aktivna na otvorenoj stranici.
+        }
+    }
+
+    function oznaka(naziv, crtez) {
+        const ikonica = crtez
+            ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${crtez}</svg>`
+            : `<img src="${chip}" alt="">`;
+        return `${ikonica}<span class="al-nav-naziv">${naziv}</span>`;
+    }
+
+    function dugme(naziv, crtez) {
+        const element = document.createElement('button');
+        element.type = 'button';
+        element.className = 'al-nav-stavka';
+        element.title = naziv;
+        element.setAttribute('aria-label', naziv);
+        element.innerHTML = oznaka(naziv, crtez);
+        return element;
+    }
+
+    function prikaziRezim() {
+        document.documentElement.classList.toggle('al-nav-objedinjeno', objedinjeno);
+        nav.classList.toggle('al-nav-prosirena', objedinjeno && prosireno);
+        pocetak.setAttribute('aria-pressed', String(objedinjeno));
+        lista.hidden = suzi.hidden = donjaTraka.hidden = !objedinjeno;
+        if (objedinjeno && intervalSata === undefined) {
+            osveziSat();
+            intervalSata = window.setInterval(osveziSat, 1000);
+        } else if (!objedinjeno && intervalSata !== undefined) {
+            window.clearInterval(intervalSata);
+            intervalSata = undefined;
+        }
+        suzi.setAttribute('aria-expanded', String(prosireno));
+        const naziv = prosireno ? 'Skupi traku' : 'Proširi traku';
+        suzi.title = naziv;
+        suzi.setAttribute('aria-label', naziv);
+        suzi.innerHTML = oznaka(naziv, prosireno ? '<path d="m15 5-7 7 7 7"/>' : '<path d="m9 5 7 7-7 7"/>');
+        if (okvir && objedinjeno && !okvir.hasAttribute('src')) {
+            okvir.src = spoljnaStavka[2];
+        }
+        if (okvir && !objedinjeno) {
+            okvir.removeAttribute('src');
+        }
+    }
+
+    nav.id = 'al-navigacija';
+    nav.setAttribute('aria-label', 'Navigacija kroz A-L platformu');
+    const pocetak = dugme('Početak', '<path d="m3 11 9-8 9 8M5 10v11h5v-6h4v6h5V10"/>');
+    pocetak.classList.add('al-nav-pocetak');
+    const suzi = dugme('Proširi traku', '<path d="m9 5 7 7-7 7"/>');
+    suzi.setAttribute('aria-controls', 'al-nav-segmenti');
+    const lista = document.createElement('ul');
+    lista.id = 'al-nav-segmenti';
+    let profil;
+
+    for (const [id, naziv, url, crtez] of stavke) {
+        const red = document.createElement('li');
+        const veza = document.createElement('a');
+        const lokalna = url.startsWith('/');
+        veza.className = 'al-nav-stavka';
+        veza.href = lokalna || id === 'ai' || id === 'market' ? url : `/al-segment.html?segment=${id}`;
+        if (id === 'ai') veza.target = '_top';
+        if (aktivnaStavka?.[0] === id) {
+            veza.setAttribute('aria-current', 'page');
+        }
+        veza.title = naziv;
+        veza.setAttribute('aria-label', naziv);
+        veza.innerHTML = oznaka(naziv, crtez);
+        if (id === 'profil') {
+            profil = veza;
+        } else {
+            red.append(veza);
+            lista.append(red);
+        }
+    }
+
+    if (spoljnaStavka) {
+        const [, naziv, url] = spoljnaStavka;
+        const veza = document.createElement('a');
+        veza.href = url;
+        veza.target = '_blank';
+        veza.rel = 'noopener';
+        veza.textContent = `Otvori ${naziv} na izvornoj adresi`;
+        okvir = document.createElement('iframe');
+        okvir.title = naziv;
+        document.title = naziv;
+        spoljniOkvir.replaceChildren(veza, okvir);
+    }
+
+    const donjaTraka = document.createElement('footer');
+    donjaTraka.id = 'al-donja-traka';
+    donjaTraka.setAttribute('aria-label', 'Vreme i otvorena aplikacija');
+    const sat = document.createElement('time');
+    sat.className = 'al-donja-sat';
+    sat.title = 'Lokalno vreme';
+    const formatSata = new Intl.DateTimeFormat('sr-Latn-RS', {
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+    });
+
+    function osveziSat() {
+        const vreme = new Date();
+        sat.textContent = formatSata.format(vreme);
+        sat.dateTime = vreme.toISOString();
+    }
+
+    const trenutna = document.createElement('span');
+    trenutna.className = 'al-donja-trenutna';
+    const opis = document.createElement('span');
+    opis.textContent = 'Trenutno otvorena aplikacija: ';
+    const oznakaAplikacije = document.createElement('span');
+    oznakaAplikacije.className = 'al-donja-aplikacija';
+    const [, nazivAplikacije, , crtezAplikacije] = aktivnaStavka || [
+        '', document.title || 'A-L platforma', '', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/>'
+    ];
+    oznakaAplikacije.innerHTML = oznaka('', crtezAplikacije);
+    oznakaAplikacije.querySelector('.al-nav-naziv').textContent = nazivAplikacije;
+    oznakaAplikacije.title = nazivAplikacije;
+    trenutna.append(opis, oznakaAplikacije);
+
+    const trziste = document.createElement('a');
+    trziste.className = 'al-donja-trziste';
+    trziste.href = market.href;
+    trziste.title = 'Prikaz tržišta';
+    trziste.setAttribute('aria-label', 'Prikaz tržišta u A-L marketu');
+    trziste.innerHTML = oznaka('Prikaz tržišta', marketStavka[3]);
+    const osvezi = dugme('Osveži stranicu', '<path d="M20 4v6h-6M20 10a8 8 0 1 0 .1 4"/>');
+    osvezi.classList.add('al-donja-osvezi');
+    osvezi.addEventListener('click', () => location.reload());
+    donjaTraka.append(sat, trenutna, trziste, osvezi);
+
+    pocetak.addEventListener('click', () => {
+        objedinjeno = !objedinjeno;
+        sacuvaj('al-navigacija-rezim', objedinjeno ? 'objedinjeni' : 'klasicni');
+        prikaziRezim();
+    });
+    suzi.addEventListener('click', () => {
+        prosireno = !prosireno;
+        sacuvaj('al-navigacija-sirina', prosireno ? 'prosirena' : 'skupljena');
+        prikaziRezim();
+    });
+    window.addEventListener('pageshow', () => {
+        const rezim = procitaj('al-navigacija-rezim');
+        const sirina = procitaj('al-navigacija-sirina');
+        if (rezim) objedinjeno = rezim === 'objedinjeni';
+        if (sirina) prosireno = sirina === 'prosirena';
+        prikaziRezim();
+    });
+
+    nav.append(profil, pocetak, suzi, lista);
+    document.body.prepend(nav);
+    document.body.append(donjaTraka);
+    document.documentElement.classList.add('al-navigacija-aktivna');
+    prikaziRezim();
+}());

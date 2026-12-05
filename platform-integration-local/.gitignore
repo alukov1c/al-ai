@@ -1,0 +1,134 @@
+# Lokalna podešavanja i tajne
+.env
+.env.*
+!.env.example
+api.txt
+secrets/
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Zavisnosti i keš
+node_modules/
+.npm-cache/
+.npm/
+.cache/
+.pnpm-store/
+.yarn/cache/
+.yarn/unplugged/
+.yarn/install-state.gz
+
+# Logovi i dijagnostika
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.stackdump
+report.*.json
+
+# Rezultati provera i lokalni izveštaji
+test-artifacts/
+test-results/
+playwright-report/
+playwright/.cache/
+coverage/
+.nyc_output/
+
+# Generisani izlazi i privremene datoteke
+/dist/
+/build/
+/tmp/
+/temp/
+*.tmp
+*.temp
+*.bak
+*~
+
+# Lokalne baze
+.pglite/
+pglite-data/
+/*.sqlite
+/*.sqlite3
+/*.db
+
+# Lokalna podešavanja editora i operativnog sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Markdown dokumentacija
+*.md
+
+# JavaScript datoteke
+*.js
+!conversation-navigation.js
+
+# Obavezni moduli prvog paketa
+!workspace.js
+!test/workspace.test.js
+
+# Drugi paket
+!conversation-import.js
+!local-folder.js
+!test/second-package.test.js
+!test/second-package-ui.js
+
+!test/pdf-size-limit.test.js
+
+!books.js
+!books-ui.js
+!test/books.test.js
+
+!pdf-imports.js
+!explorer.js
+!test/import-explorer.test.js
+
+!pdf-import-client.js
+
+!test/explorer-preview-library.test.js
+
+!pdf-viewer.js
+
+!panel-resize.js
+
+!folder-context.js
+!project-folder-client.js
+!test/folder-context.test.js
+
+!local-pdf-client.js
+!test/local-pdf.test.js
+
+!test/pdf-recovery-tabs.test.js
+
+!test/project-conversation-ui.test.js
+
+!test/pdf-binary-upload.test.js
+
+# Lokalni snimak pregleda dokumenta
+/2026-10-23 15_24_32-Greenshot.png
+
+/2026-10-23 15_42_00-Greenshot.png
+/2026-10-23 15_47_57-Greenshot.png
+
+/2026-10-23 15_59_29-Greenshot.png
+/2026-10-23 15_59_43-Greenshot.png
+
+!web-tools.js
+!test/web-tools.test.js
+
+!market-quotes.js
+!test/market-quotes.test.js
+
+!web-browser.js
+!test/web-browser.test.js
+
+# Datoteke izmene za ugradjeni prikaz (vec pracene datoteke ostaju u Git indeksu)
+/server.js
+/web-browser.js
+/explorer.js
+/test/web-browser.test.js

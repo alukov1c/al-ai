@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A-L market - portfolio monitor && analiza tržišta </title>
+    <link rel="stylesheet" href="stil.css">
+    <link rel="stylesheet" href="market-status.css">
+    <link rel="preconnect" href="https://s3.tradingview.com">
+    <link rel="preconnect" href="https://widgets.tradingview-widget.com" crossorigin>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3"></script>
+    <link rel="shortcut icon" href="AL-market.png" type="image/x-icon">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+
+</head>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-MZRDBYLT9N"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+
+    gtag('config', 'G-MZRDBYLT9N');
+</script>
+
+<body>
+
+    <!-- <div class="sneg" aria-hidden="false"></div> -->
+
+    <nav class="platform-nav" aria-label="A-L platforma" hidden>
+        <a href="https://a-lukovic.web.app/profil/profil.html" data-platform-page="profil" aria-label="Profil" title="Profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Profil</span></a>
+        <button id="platform-home" type="button" aria-pressed="false" aria-label="Početak – klasičan prikaz" title="Početak – klasičan prikaz">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8M5 10v11h5v-6h4v6h5V10"/></svg>
+            <span>Početak</span>
+        </button>
+        <button id="platform-nav-toggle" type="button" aria-controls="platform-nav-links" aria-expanded="false" aria-label="Proširi bočnu traku" title="Proširi bočnu traku">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+            <span>Skupi bočnu traku</span>
+        </button>
+        <div id="platform-nav-links" class="platform-nav-links">
+            <a href="https://a-lukovic.web.app/gui.html" data-platform-page="portfolio" aria-label="A-L portfolio" title="A-L portfolio"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 13h18m-11 0v2h4v-2"/></svg><span>A-L portfolio</span></a>
+            <a href="https://al-ai-ach6.onrender.com/" aria-label="A-L AI" title="A-L AI"><svg class="platform-chip" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="12" width="40" height="40" rx="10" fill="#2563eb"/><path d="M24 5v7m16-7v7M24 52v7m16-7v7M5 24h7m-7 16h7m40-16h7m-7 16h7" fill="none" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/><path d="M32 19c1.5 8 5 11.5 13 13-8 1.5-11.5 5-13 13-1.5-8-5-11.5-13-13 8-1.5 11.5-5 13-13Z" fill="#ffffff"/></svg><span>A-L AI</span></a>
+            <a href="#prviMeni" data-platform-page="market" aria-label="A-L market" title="A-L market"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M6 16l5-6 4 3 6-8m-5 0h5v5"/></svg><span>A-L market</span></a>
+            <a href="https://a-lukovic.web.app/blog/blog.html" data-platform-page="blog" aria-label="A-L blog" title="A-L blog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 8h8m-8 4h8m-8 4h5"/></svg><span>A-L blog</span></a>
+            <a href="https://a-lukovic.web.app/radovi/radovi.html" data-platform-page="istrazivanja" aria-label="A-L istraživanja" title="A-L istraživanja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6m-5 0v7l-6 9a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2l-6-9V3M8 15h8"/></svg><span>A-L istraživanja</span></a>
+            <a href="https://btc-kalkulator.web.app/gui.html" data-platform-page="btc-h" aria-label="BTC-H" title="BTC-H"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l4-8 4 5 4-10 6 8M3 21h18"/></svg><span>BTC-H</span></a>
+            <a href="https://a-lukovic.web.app/btc-ap/btc.html" data-platform-page="btc-nalozi" aria-label="BTC-nalozi" title="BTC-nalozi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v4m0 7v7m10-18v7m0 7v4"/><rect x="4" y="7" width="6" height="7" rx="1"/><rect x="14" y="10" width="6" height="7" rx="1"/></svg><span>BTC-nalozi</span></a>
+            <a href="https://iot-epp-t.web.app/gui.html" data-platform-page="iot-epp-t" aria-label="IoT-EPP-t" title="IoT-EPP-t"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10M4 4a11 11 0 0 0 0 16M20 4a11 11 0 0 1 0 16"/></svg><span>IoT-EPP-t</span></a>
+        </div>
+    </nav>
+
+    <section id="platform-content" aria-labelledby="platform-content-title" hidden>
+        <header>
+            <h1 id="platform-content-title"></h1>
+            <a id="platform-content-source" target="_blank" rel="noopener">Prikaz izvorne stranice</a>
+        </header>
+    </section>
+
+    <nav class="section-nav" aria-label="Navigacija kroz sekcije">
+        <button class="section-nav-toggle" type="button" aria-controls="section-nav-links"
+            aria-expanded="false" aria-label="Otvori navigaciju" title="Otvori navigaciju">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+        <div class="section-nav-links" id="section-nav-links">
+            <a href="#prviMeni" title="Početak">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8M5 10v11h5v-6h4v6h5V10"/></svg>
+                <span>Početak</span>
+            </a>
+            <button id="open-price-settings" type="button" aria-haspopup="dialog" aria-label="Podešavanja" title="Podešavanja">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 3-.7 2.6-2 .9L5 5.4 3 8.9l2 1.7v2.8l-2 1.7 2 3.5 2.3-1.1 2 .9.7 2.6h4l.7-2.6 2-.9 2.3 1.1 2-3.5-2-1.7v-2.8l2-1.7-2-3.5-2.3 1.1-2-.9L14 3z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+            <a href="#portfolio-section" title="Portfoliji A i B">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 13h18m-11 0v2h4v-2"/></svg>
+                <span>Portfoliji A i B</span>
+            </a>
+            <a href="#market-section" title="BTC, XAU i ETH · Live i analiza">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+                <span>BTC, XAU i ETH · Live i analiza</span>
+            </a>
+            <a href="#analysis-section" title="A-L market analitički mehanizam i analiza">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 17v-3m3 3v-6m3 6v-4"/></svg>
+                <span>A-L market analitički mehanizam i analiza</span>
+            </a>
+            <a href="#market-overview" title="Pokretna traka i kratak pregled tržišta">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M4 14h16M11 5v14"/></svg>
+                <span>Pokretna traka i kratak pregled tržišta</span>
+            </a>
+            <a href="#market-news" title="Vesti sa tržišta">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h13v16H4zM17 8h3v10a2 2 0 0 1-2 2M7 8h7M7 12h7m-7 4h5"/></svg>
+                <span>Vesti sa tržišta</span>
+            </a>
+            <a href="#market-time" title="Vreme, status tržišta i FX sesije">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18z"/></svg>
+                <span>Vreme, status tržišta i FX sesije</span>
+            </a>
+            <a href="#market-chart" title="Izbor grafikona i simbola">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 15l4-4 3 2 5-6M15 7h4v4"/></svg>
+                <span>Izbor grafikona i simbola</span>
+            </a>
+            <a href="#market-index-charts" title="Indeksi i prinosi">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16l8-8M10 9a1 1 0 1 0-2 0 1 1 0 0 0 2 0zM16 15a1 1 0 1 0-2 0 1 1 0 0 0 2 0zM12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg>
+                <span>Indeksi i prinosi</span>
+            </a>
+            <a href="#market-technical" title="Tehnička analiza instrumenta">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v4m0 7v6M4 7h4v7H4zM12 5v7m0 5v4m-2-9h4v5h-4zm8-9v3m0 5v8m-2-13h4v5h-4z"/></svg>
+                <span>Tehnička analiza instrumenta</span>
+            </a>
+            <a href="#market-stock-heatmap" title="Mapa akcija · po kapitalizaciji">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM13 4v16m0-7h8M3 15h10"/></svg>
+                <span>Mapa akcija · po kapitalizaciji</span>
+            </a>
+            <a href="#market-crypto-heatmap" title="Mapa kriptovaluta">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM14 4v16m0-8h7M6 12l2.5-4L11 12l-2.5 4z"/></svg>
+                <span>Mapa kriptovaluta</span>
+            </a>
+            <a href="#market-crypto-cap" title="Kapitalizacija tržišta kriptovaluta">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 16v-4h3v4m3 0V8h3v8m3 0V4h3v12"/></svg>
+                <span>Kapitalizacija tržišta kriptovaluta</span>
+            </a>
+        </div>
+        <button class="section-nav-mobile-alarm" id="mobile-alarm-list" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Otvori ili umanji prozor alarma" title="Alarmi za cenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
+    </nav>
+
+    <div id="glavniDiv" tabindex="-1">
+        <div id="odabirAplikacije">
+            <a href="https://a-lukovic.web.app/gui.html">Odabir aplikacija</a>
+        </div>
+        <div id="prviMeni" tabindex="-1">
+
+            <div id="prviMeni A2">
+                <a href="https://a-lukovic.web.app/profil/profil.html"><img src="ico/AL-profil.ico" alt=""> A-L
+                    profil</a>
+            </div>
+
+            <div id="prviMeni A3">
+                <a href="https://a-lukovic.web.app/gui.html"><img src="ico/lukovic-logo.ico" alt=""> A-L portfolio</a>
+            </div>
+
+            <div id="prviMeni AAI">
+                <a href="https://al-ai-ach6.onrender.com/"><svg class="menu-icon" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="12" width="40" height="40" rx="10" fill="#2563eb"/><path d="M24 5v7m16-7v7M24 52v7m16-7v7M5 24h7m-7 16h7m40-16h7m-7 16h7" fill="none" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/><path d="M32 19c1.5 8 5 11.5 13 13-8 1.5-11.5 5-13 13-1.5-8-5-11.5-13-13 8-1.5 11.5-5 13-13Z" fill="#ffffff"/></svg> A-L AI</a>
+            </div>
+
+            <div id="prviMeni A4">
+                <a href="https://btc-kalkulator.web.app/gui.html"><img src="ico/BTC-kalkulator-logo.ico" alt=""> BTC-H
+                    <!-- kalkulator --></a>
+            </div>
+
+            <div id="prviMeni A5">
+                <a href="https://a-lukovic.web.app/btc-ap/btc.html"><img src="ico/btc-ap-logo.ico" alt=""> BTC
+                    nalozi</a>
+            </div>
+
+            <div id="prviMeni A6">
+                <a href="https://iot-epp-t.web.app/gui.html"><img src="ico/IoT-EPP-logo.ico" alt=""> IoT-EPP-t</a>
+            </div>
+
+        </div>
+
+
+        <section id="portfolio-section" data-section-panel tabindex="-1" aria-label="Performanse i status portfolija">
+        <div id="portfolioNotice" data-ticker="off" role="status" aria-live="polite"><span>Menadžer je privremeno isključio prikaz portfolija ili podaci nisu poslati preko portfolio izvoznika • Sačekati aktiviranje servera ili testirati druge mogućnosti A-L platforme • <span id="portfolioLastActiveMessage">Nema zabeleženog aktivnog prikaza.</span><time id="portfolioLastActive" hidden></time></span></div>
+        <div id="portfolio" hidden>
+
+            <div id="portfolioA">
+
+                <div>
+                    <b>Portfolio A</b>
+                </div>
+
+                <div class="portfolio-level-chart">
+                    <canvas id="chartP2" height="150"></canvas>
+                </div>
+
+                <p>Nivo: </p>
+                
+
+                <textarea id="procenatKapitalaPA" rows="1" cols="1" readonly aria-label="procenatKapitalaPA">—</textarea>
+
+                <p>Valuta: </p>
+
+                <textarea id="valutaPA" rows="1" cols="1" readonly aria-label="valutaPA">—</textarea>
+
+                <div id="portfolioHistoryA">
+                    <nav id="portfolioClosuresA" class="portfolio-closures" aria-label="Zatvorene pozicije portfolija A" hidden></nav>
+                    <p>Poslednja promena: </p>
+                    <p id="lastProfitPA">—</p>
+
+                    <p>Datum: </p>
+                    <p id="lastDatePA">—</p>
+                </div>
+
+            </div>
+
+            <div id="portfolioInfo">
+
+                <div>
+                    <b>Portfolio A i B</b>
+                </div>
+
+                <div>
+                    <output id="combinedPortfolioChange" class="portfolio-chart-reading" aria-label="Promena ukupne vrednosti portfolija">—</output>
+                    <canvas id="chartPortfolioInfo" height="180"></canvas>
+                </div>
+
+                <div>
+                    <b>Agregirana jačina portfolija A i B</b>
+                </div>
+
+                <div>
+                    <output class="portfolio-chart-reading" aria-label="Agregirana jačina i njena promena"><span id="combinedStrengthValue">—</span>; <span id="combinedStrengthChange">—</span></output>
+                    <canvas id="chartPortfolioStrength" height="180" role="img" aria-label="Agregirana jačina portfolija A i B tokom vremena"></canvas>
+                    <p id="portfolioStrengthStatus">Čekanje podataka o jačini portfolija</p>
+                </div>
+
+                
+
+                <div id="portfolioStrengthHomeA">
+
+                    <div>
+
+                        <b>Portfolio A:</b>
+                        <hr>
+
+                    </div>
+
+                    <div id="portfolioStrengthLabelA">
+                        Jačina portfolija u odnosu na tržište:
+                    </div>
+
+                    <div>
+                        <textarea id="jacinaPortfolijaA" rows="1" cols="1" readonly aria-label="jacinaPortfolijaA">—</textarea>
+                    </div>
+
+                </div>
+
+                
+
+                <div id="portfolioStrengthHomeB">
+
+                    <div>
+                        <b>Portfolio B:</b>
+                        <hr>
+                    </div>
+
+                    <div id="portfolioStrengthLabelB">
+                        Jačina portfolija u odnosu na tržište:
+                    </div>
+
+                    <div>
+                        <textarea id="jacinaPortfolijaB" rows="1" cols="1" readonly aria-label="jacinaPortfolijaB">—</textarea>
+                    </div>
+
+                </div>
+
+            </div>
+
+            
+
+            <div id="portfolioB">
+
+                <div>
+                    <b>Portfolio B</b>
+                </div>
+
+                <div class="portfolio-level-chart">
+                    <canvas id="chartPB" height="150"></canvas>
+                </div>
+
+                <p>Nivo: </p>
+                
+
+                <textarea id="procenatKapitalaPB" rows="1" cols="1" readonly aria-label="procenatKapitalaPB">—</textarea>
+
+                <p>Valuta: </p>
+
+                <textarea id="valutaPB" rows="1" cols="1" readonly aria-label="valutaPB">—</textarea>
+
+                <div id="portfolioHistoryB">
+                    <nav id="portfolioClosuresB" class="portfolio-closures" aria-label="Zatvorene pozicije portfolija B" hidden></nav>
+                    <p>Poslednja promena: </p>
+                    <p id="lastProfitPB">—</p>
+
+                    <p>Datum: </p>
+                    <p id="lastDatePB">—</p>
+                </div>
+
+            </div>
+
+        </div>
+
+        </section>
+
+        <section id="market-section" data-section-panel tabindex="-1" aria-label="BTC, XAU i ETH, Live i analiza">
+        <div id="market" data-market-layout="gold">
+
+            <div class="instrument" data-market-instrument="btc">
+
+                <div class="instrument-title">
+
+                    <p id="naslovBTC">BTC</p>
+                    <img id="btcIco" src="ico/bitcoin-btc-logo.png" alt="BTC" class="coin-icon">
+                </div>
+
+                <p id="btcPrice">
+                    <!-- Cena: --> <span class="price-value">—</span>
+                </p>
+
+                <p id="btcChange">
+                    <!-- Promena: --> <span class="change-value">—</span>
+                </p>
+
+            </div>
+
+            <div class="instrument" data-market-instrument="xau">
+                <div class="instrument-title">
+                    <p>XAU</p>
+                    <svg class="coin-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#eab545" stroke="#976000" stroke-width="1.15" stroke-linejoin="round" d="M9 4h6l2 6H7zm-5 9h6l2 6H2zm10 0h6l2 6H12z"/></svg>
+                </div>
+                <p id="xauPrice"><span class="price-value">—</span></p>
+                <p id="xauChange" title="Promena za poslednja 24 sata"><span class="change-value">—</span></p>
+            </div>
+
+            <div class="instrument" data-market-instrument="eth">
+
+                <div class="instrument-title">
+
+                    <p id="naslovETH">ETH</p>
+                    <img id="ethIco" src="ico/ethereum-eth-logo.png" alt="ETH" class="coin-icon">
+                </div>
+
+                <p id="ethPrice">
+                    <!-- Cena: --> <span class="price-value">—</span>
+                </p>
+
+                <p id="ethChange">
+                    <!-- Promena: --> <span class="change-value">—</span>
+                </p>
+
+            </div>
+
+            <div class="instrument" data-market-instrument="sol">
+
+                <div class="instrument-title">
+
+                    <p id="naslovSOL">SOL</p>
+                    <img id="solIco" src="ico/solana-sol-logo.svg" alt="SOL" class="coin-icon">
+                </div>
+
+                <p id="solPrice">
+                    <!-- Cena: --> <span class="price-value">—</span>
+                </p>
+
+                <p id="solChange">
+                    <!-- Promena: --> <span class="change-value">—</span>
+                </p>
+
+            </div>
+
+        </div>
+
+        <div id="opcije">
+
+            <!--
+            <div>
+                <button id="btnDan">dan</button>
+            </div>
+            -->
+
+            <div>
+                <button id="btnPlus">+</button>
+            </div>
+
+            <!-- 🟢 LIVE STATUS -->
+            <div id="liveStatus" class="live-off">
+                <span class="live-dot">🟢</span>
+                <span class="live-text"></span>
+            </div>
+
+            <div>
+                <button id="btnMinus">-</button>
+            </div>
+
+            <!-- 
+            <div>
+                <button id="btnNoc">noć</button>
+            </div>
+            -->
+
+        </div>
+
+        <!-- 
+    <div id="market">
+
+        <div class="instrument">
+
+            <p>Bitkoin - BTC</p>
+
+            <p id="btcPrice">
+                Cena: <span class="price-value">—</span>
+            </p>
+
+            <p id="btcChange">
+                Promena: <span class="change-value">—</span>
+            </p>
+
+        </div>
+
+        <div class="instrument">
+            <p>Eterijum - ETH</p>
+
+            <p id="ethPrice">
+                Cena: <span class="price-value">—</span>
+            </p>
+
+            <p id="ethChange">
+                Promena: <span class="change-value">—</span>
+            </p>
+
+        </div>
+
+    </div>
+    -->
+        <!-- 
+        <div id="market">
+
+            <div>
+                <p>Bitkoin - BTC</p> <br>
+                <p>Cena...</p>
+            </div>
+
+            <div>
+                <p>Eterijum - ETH</p> <br>
+                <p>Cena...</p>
+            </div>
+
+            <div>
+                <p>Zlato - XAU</p> <br>
+                <p>Cena...</p>
+            </div>
+
+            <div>
+                <p>Nafta - XBR</p> <br>
+                <p>Cena...</p>
+            </div>
+
+            <div>
+                <p>Akcije - SPX</p> <br>
+                <p>Cena...</p>
+            </div>
+
+        </div>
+        -->
+
+        <div id="analiza-r">
+
+            <div>
+
+                <p class="analiza-r-naslov"><b>A-L market analiza - 7d</b></p>
+
+                <p>
+                    Na tržištu je <span id="volatility7dText" class="volatility-value">—</span> volatilnost. <br>
+                    Cena BTC
+                    <span id="btcTrendText">—</span>
+                    za
+                    <span id="btc7dChange" class="change-value">—</span>
+                    u proteklih 7 dana. <br>
+
+                    Cena ETH
+                    <span id="ethTrendText">—</span>
+                    za
+                    <span id="eth7dChange" class="change-value">—</span>
+                    u proteklih 7 dana. <br>
+
+                    <span data-market-analysis="sol" hidden>Cena SOL
+                    <span id="solTrendText">—</span>
+                    za
+                    <span id="sol7dChange" class="change-value">—</span>
+                    u proteklih 7 dana. <br></span>
+                    <span data-market-analysis="xau">XAU · promena za 7 dana nije dostupna.</span>
+                </p>
+            </div>
+
+            <div>
+
+                <p class="analiza-r-naslov"><b>A-L market analiza</b></p>
+
+                <p>
+                    <b>Saveti: </b>
+                <p>
+
+                    Obezbedite dovoljno likvidnosti. <br>
+                    Kreirajte dobar portfolio menadžment. <br>
+                    Pratite relevantne vesti i analize. <br>
+
+                </p>
+                </p>
+
+
+            </div>
+
+            <div>
+
+                <p class="analiza-r-naslov"><b>A-L market analiza - 30d </b></p>
+
+                <p>
+                    Na tržištu je <span id="volatility30dText" class="volatility-value">—</span> volatilnost. <br>
+
+                    Cena BTC
+                    <span id="btc30dTrendText">—</span>
+                    za
+                    <span id="btc30dChange" class="change-value">—</span>
+                    u proteklih 30 dana. <br>
+
+                    Cena ETH
+                    <span id="eth30dTrendText">—</span>
+                    za
+                    <span id="eth30dChange" class="change-value">—</span>
+                    u proteklih 30 dana. <br>
+
+                    <span data-market-analysis="sol" hidden>Cena SOL
+                    <span id="sol30dTrendText">—</span>
+                    za
+                    <span id="sol30dChange" class="change-value">—</span>
+                    u proteklih 30 dana. <br></span>
+                    <span data-market-analysis="xau">XAU · promena za 30 dana nije dostupna.</span>
+                </p>
+            </div>
+
+
+
+
+        </div>
+
+        </section>
+
+        <!-- 
+        <section id="selfAnalysis" class="self-analysis">
+            <b> A-L market analitički mehanizam</b>
+
+            <div class="analysis-header">
+                <strong id="analysisDate">Datum poslednje analize: —</strong>
+                <select id="analysisHistorySelect">
+                    <option>Učitavanje analiza...</option>
+                </select>
+            </div>
+
+            <div class="analysis-card">
+                <p><strong>Stanje tržišta:</strong> <span id="marketState">—</span></p>
+                <p><strong>Rizik:</strong> <span id="riskLevel">—</span></p>
+                <p><strong>Signal:</strong> <span id="marketSignal">—</span></p>
+                <p id="analysisSummary">Analiza još nije generisana.</p>
+            </div>
+
+            <div>
+                <button id="btnGenALmeh" onclick="generateSelfAnalysisNow()">Generisanje analize sada</button>
+            </div>
+            
+        </section>
+        -->
+
+        <section id="analysis-section" data-section-panel tabindex="-1" aria-label="A-L market analitički mehanizam i analiza">
+        <section id="selfAnalysis" class="self-analysis">
+            <div class="sa-content">
+                <h2 class="sa-title">
+                <span class="sa-icon">📊</span>
+                A-L market analitički mehanizam
+                </h2>
+
+                <div class="analysis-header">
+                <div class="sa-meta">
+                    <div class="sa-date">
+                        <span class="sa-date-icon">📅</span>
+                        <strong id="analysisDate">Datum poslednje analize: —</strong>
+                    </div>
+                    <div class="sa-countdown">
+                        <span class="sa-countdown-icon">⏳</span>
+                        <p>Vreme do automatske analize tržišta: <span id="autoAnalysisCountdown">--:--:--</span> <span id="autoAnalysisApproxTime" class="sa-approx-time">(8 AM).</span></p>
+                    </div>
+                </div>
+
+                <select id="analysisHistorySelect">
+                    <option>Učitavanje analiza...</option>
+                </select>
+                </div>
+
+                <div class="analysis-card">
+                <p><span class="sa-row-icon">🌐</span><strong>Stanje tržišta:</strong> <span id="marketState" class="state-neutral">—</span></p>
+                <p><span class="sa-row-icon">🛡️</span><strong>Rizik:</strong> <span id="riskLevel" class="risk-medium">—</span></p>
+                <p><span class="sa-row-icon">📡</span><strong>Signal:</strong> <span id="marketSignal" class="signal-wait">—</span></p>
+
+                <hr>
+
+                <p id="analysisSummary">Analiza još nije generisana.</p>
+                </div>
+
+                <button id="btnGenALmeh" onclick="generateSelfAnalysisNow()">
+                <span>📊</span> Generisanje analize sada
+                </button>
+            </div>
+        </section>
+
+        <div id="analiza">
+
+
+            <div>
+
+                <b>
+                    A-L market analiza #3 - Tržište u proteklih 24h, <br>
+                    29.5.2026.</b>
+                <p>
+                    Akcije (S&P i Nasdaq) - Novi rekordi i ATH. <br>
+                    AI sektor - veoma pozitivan trend. <br>
+                    BTC - neutralno-opadajući trend. <br>
+                    Zlato - volatilnost i blagi rast. <br>
+                    Nafta - pad cene.
+                </p>
+
+
+            </div>
+
+
+            <div>
+
+                <b>
+                    A-L market analiza #2 - mesečna analiza, <br>
+                    27.3.2026.</b>
+
+                <p>
+                    Na tržištu je visoka volatilnost od početka meseca. <br>
+                    Cena BTC opala je za -1,49%. <br>
+                    Cena zlata (XAU) opala je za -14,84%. <br>
+                    Cena ETH porasla je za +1,09%. <br>
+                    Cena sirove nafte (XBR) porasla je za +50,70%. <br>
+                </p>
+
+
+            </div>
+
+
+            <div>
+
+                <b>
+                    A-L market analiza #1, <br>
+                    20.3.2026.</b>
+
+                <p>
+                    Na tržištu je visoka volatilnost. <br>
+                    Cena BTC opala je za -0,54% u proteklih 7 dana. <br>
+                    Cena zlata (XAU) opala je za -10,04% u proteklih 7 dana. <br>
+                    Cena ETH porasla je za +3,52% u proteklih 7 dana. <br>
+                    Cena sirove nafte (XBR) porasla je za +6,73% u proteklih 7 dana. <br>
+                </p>
+
+
+            </div>
+
+            <!-- 
+            <div>
+
+                <b>
+                    A-L market analiza #1, <br>
+                    20.3.2026.
+            </b>
+
+                <p>
+                    <b>Saveti: </b>
+                    <p>
+
+                        Obezbedite dovoljno likvidnosti. <br>
+                        Kreirajte dobar portfolio menadžment. <br>
+                        Pratite relevantne vesti i analize. <br>
+
+                    </p>
+                </p>
+
+
+            </div>
+            -->
+
+        </div>
+
+        </section>
+
+        <div id="grafikoni">
+
+            <!-- 
+
+            <div>
+                <b>Podaci o tržištu: </b>
+            </div>
+
+            <div>
+                <b>Tržište danas: </b>
+            </div>
+            -->
+
+            <!-- TradingView Ticker Tape Widget BEGIN -->
+            <section id="market-overview" data-section-panel tabindex="-1" aria-label="Pokretna traka i kratak pregled tržišta">
+            <lazy-load id="market-ticker" class="ticker-tape">
+                <template>
+                    <div class="tradingview-widget-container">
+                        <div class="tradingview-widget-container__widget"></div>
+
+                        <script type="text/javascript"
+                            src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+                                {
+                                    "symbols": [
+                                        {
+                                            "proName": "FOREXCOM:SPXUSD",
+                                            "title": "S&P 500"
+                                        },
+                                        {
+                                            "proName": "NASDAQ:NVDA",
+                                            "title": "NVIDIA"
+                                        },
+                                        {
+                                            "proName": "BITSTAMP:BTCUSD",
+                                            "title": "BTC"
+                                        },
+                                        {
+                                            "proName": "BINANCE:ETHUSDT",
+                                            "title": "ETH"
+                                        },
+                                        {
+                                            "proName": "BINANCE:SOLUSDT",
+                                            "title": "SOL"
+                                        },
+                                        {
+                                            "proName": "TVC:GOLD",
+                                            "title": "Gold"
+                                        },
+                                        {
+                                            "proName": "ICMARKETS:XBRUSD",
+                                            "title": "Brent Oil"
+                                        },
+                                        {
+                                            "proName": "FX:AUDUSD",
+                                            "title": "AUD/USD"
+                                        },
+                                        {
+                                            "proName": "FX_IDC:CHFUSD",
+                                            "title": "CHF/USD"
+                                        }
+                                    ],
+                                        "showSymbolLogo": true,
+                                            "colorTheme": "light",
+                                                "isTransparent": false,
+                                                    "displayMode": "adaptive",
+                                                        "locale": "en"
+                                }
+                            </script>
+                    </div>
+                </template>
+            </lazy-load>
+            <!-- TradingView Ticker Tape Widget END -->
+
+            <!-- 
+            <div>
+                <b>Podaci o tržištu: </b>
+            </div>
+            -->
+
+            <!-- TradingView Widget BEGIN -->
+            <lazy-load class="market-summary">
+                <template>
+                    <div class="tradingview-widget-container">
+                        <div class="tradingview-widget-container__widget"></div>
+                        <div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/markets/"
+                                rel="noopener nofollow" target="_blank"><span class="blue-text">Kratak pregled tržišta
+                                    <!-- Market summary --></span></a><span class="trademark"> <!-- by TradingView --></span>
+                        </div>
+                        <script type="text/javascript"
+                            src="https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js" async>
+                                {
+                                    "colorTheme": "light",
+                                        "locale": "en",
+                                            "largeChartUrl": "",
+                                                "isTransparent": false,
+                                                    "showSymbolLogo": true,
+                                                        "backgroundColor": "#ffffff",
+                                                            "support_host": "https://www.tradingview.com",
+                                                                "width": "100%",
+                                                                    "height": 550,
+                                                                        "symbolsGroups": [
+                                                                            {
+                                                                                "name": "Indeksi / Akcije",
+                                                                                "symbols": [
+                                                                                    {
+                                                                                        "name": "FOREXCOM:SPXUSD",
+                                                                                        "displayName": "S&P 500 Index"
+                                                                                    },
+                                                                                    {
+                                                                                        "name": "NASDAQ:NVDA",
+                                                                                        "displayName": "NVIDIA"
+                                                                                    }
+
+                                                                                ]
+                                                                            },
+                                                                            {
+                                                                                "name": "Futures",
+                                                                                "symbols": [
+                                                                                    {
+                                                                                        "name": "CMCMARKETS:GOLD",
+                                                                                        "displayName": "Gold"
+                                                                                    },
+                                                                                    {
+                                                                                        "name": "ICMARKETS:XBRUSD",
+                                                                                        "displayName": "XBR Brent Oil"
+                                                                                    },
+                                                                                    {
+                                                                                        "name": "BINANCE:BTCUSDT",
+                                                                                        "displayName": "BTC"
+                                                                                    },
+                                                                                    {
+                                                                                        "name": "BINANCE:ETHUSDT",
+                                                                                        "displayName": "ETH"
+                                                                                    },
+                                                                                    {
+                                                                                        "name": "BINANCE:SOLUSDT",
+                                                                                        "displayName": "SOL"
+                                                                                    }
+                                                                                ]
+                                                                            },
+                                                                            {
+                                                                                "name": "Forex",
+                                                                                "symbols": [
+                                                                                    {
+                                                                                        "name": "FX:AUDUSD",
+                                                                                        "displayName": "AUD to USD"
+                                                                                    },
+                                                                                    {
+                                                                                        "name": "FX_IDC:CHFUSD",
+                                                                                        "displayName": "CHF to USD"
+                                                                                    }
+                                                                                ]
+                                                                            }
+                                                                        ]
+                                }
+                            </script>
+                    </div>
+                </template>
+            </lazy-load>
+            <!-- TradingView Widget END -->
+
+            <!-- 
+                ###### Vesti sa tržišta ######
+            -->
+            </section>
+
+            <section id="market-news" data-section-panel tabindex="-1" aria-label="Vesti sa tržišta">
+            <h2 class="section-heading">Vesti sa tržišta</h2>
+
+            <lazy-load class="market-news-widget">
+
+                <template>
+
+                    <!-- TradingView Widget BEGIN -->
+                    <div class="tradingview-widget-container">
+                        <div class="tradingview-widget-container__widget"></div>
+                        <div class="tradingview-widget-copyright"><a
+                                href="https://www.tradingview.com/news/top-providers/tradingview/" rel="noopener nofollow"
+                                target="_blank"><span class="blue-text">Tržište - Vesti</span></a><span class="trademark"> <!-- by
+                                TradingView--></span></div>
+                        <script type="text/javascript"
+                            src="https://s3.tradingview.com/external-embedding/embed-widget-timeline.js" async>
+                                {
+                                    "displayMode": "compact",
+                                        "feedMode": "all_symbols",
+                                            "colorTheme": "light",
+                                                "isTransparent": false,
+                                                    "locale": "en",
+                                                        "width": 800,
+                                                            "height": 490
+                                }
+                            </script>
+                    </div>
+                    <!-- TradingView Widget END -->
+
+                </template>
+
+            </lazy-load>
+
+            </section>
+
+            <section id="market-time" data-section-panel tabindex="-1" aria-label="Vreme, status tržišta i FX sesije">
+                <h2 class="section-heading section-heading--navigation">Vreme, status tržišta i FX sesije</h2>
+                <div class="market-status-bar" aria-label="Vreme, status tržišta i FX sesije">
+                    <time id="marketStatusClock" class="market-status-clock"></time>
+                    <div class="market-status-items" aria-label="Aktivna tržišta">
+                        <span class="market-status-item" data-market-status="gold">
+                            <span class="market-status-dot" aria-hidden="true"></span>
+                            <span>Zlato</span>
+                        </span>
+                        <span class="market-status-item" data-market-status="brent">
+                            <span class="market-status-dot" aria-hidden="true"></span>
+                            <span>Brent</span>
+                        </span>
+                        <span class="market-status-item" data-market-status="crypto">
+                            <span class="market-status-dot" aria-hidden="true"></span>
+                            <span>Kripto</span>
+                        </span>
+                        <span class="market-status-item" data-market-status="forex">
+                            <span class="market-status-dot" aria-hidden="true"></span>
+                            <span>Forex</span>
+                        </span>
+                        <span class="market-status-item" data-market-status="nasdaq">
+                            <span class="market-status-dot" aria-hidden="true"></span>
+                            <span>Nasdaq</span>
+                        </span>
+                    </div>
+                    <p id="marketStatusMessage" class="market-status-message" aria-live="polite"></p>
+                </div>
+                <section id="market-fx" class="forex-sessions-section" aria-labelledby="forexSessionsTitle">
+                    <div class="forex-sessions-header">
+                        <div>
+                            <p class="forex-sessions-kicker">FX sesije <!-- Forex sesije --></p>
+                            <h2 id="forexSessionsTitle">Trenutno aktivne sesije</h2>
+                        </div>
+                        <div class="forex-sessions-clocks" aria-label="Trenutno vreme">
+                            <span>
+                                <small>Lokalno vreme</small>
+                                <time id="forexLocalClock"></time>
+                            </span>
+                            <span>
+                                <small>UTC vreme</small>
+                                <time id="forexUtcClock"></time>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="forex-session-list">
+                        <article class="forex-session-card" data-forex-session="sydney">
+                            <span class="forex-session-dot" aria-hidden="true"></span>
+                            <div class="forex-session-info">
+                                <h3>Sidnej</h3>
+                                <p>07:00–16:00</p>
+                            </div>
+                            <div class="forex-session-state">
+                                <time data-session-clock></time>
+                                <strong>Zatvorena</strong>
+                                <span data-session-countdown hidden></span>
+                            </div>
+                        </article>
+                        <article class="forex-session-card" data-forex-session="tokyo">
+                            <span class="forex-session-dot" aria-hidden="true"></span>
+                            <div class="forex-session-info">
+                                <h3>Tokio</h3>
+                                <p>09:00–18:00</p>
+                            </div>
+                            <div class="forex-session-state">
+                                <time data-session-clock></time>
+                                <strong>Zatvorena</strong>
+                                <span data-session-countdown hidden></span>
+                            </div>
+                        </article>
+                        <article class="forex-session-card" data-forex-session="london">
+                            <span class="forex-session-dot" aria-hidden="true"></span>
+                            <div class="forex-session-info">
+                                <h3>London</h3>
+                                <p>08:00–17:00</p>
+                            </div>
+                            <div class="forex-session-state">
+                                <time data-session-clock></time>
+                                <strong>Zatvorena</strong>
+                                <span data-session-countdown hidden></span>
+                            </div>
+                        </article>
+                        <article class="forex-session-card" data-forex-session="newYork">
+                            <span class="forex-session-dot" aria-hidden="true"></span>
+                            <div class="forex-session-info">
+                                <h3>Njujork</h3>
+                                <p>08:00–17:00</p>
+                            </div>
+                            <div class="forex-session-state">
+                                <time data-session-clock></time>
+                                <strong>Zatvorena</strong>
+                                <span data-session-countdown hidden></span>
+                            </div>
+                        </article>
+                    </div>
+                    <p id="forexSessionsSummary" class="forex-sessions-summary" aria-live="polite"></p>
+                </section>
+            </section>
+
+<section class="chart-switcher" aria-label="Izbor tržišnog grafikona">
+                <div id="market-chart" data-section-panel tabindex="-1" aria-label="Izbor tržišnog grafikona">
+                <div class="chart-symbol-menu" role="tablist" aria-label="Simboli grafikona">
+                    <button class="chart-symbol is-active" type="button" role="tab" aria-selected="true"
+                        aria-controls="activeTradingViewChart" data-chart="xau">
+                        <span class="chart-symbol-icon chart-symbol-icon--gold" aria-hidden="true">●</span>
+                        <span>XAU</span>
+                    </button>
+                    <button class="chart-symbol" type="button" role="tab" aria-selected="false"
+                        aria-controls="activeTradingViewChart" data-chart="xbr">
+                        <span class="chart-symbol-icon" aria-hidden="true">🛢️</span>
+                        <span>XBR</span>
+                    </button>
+                    <button class="chart-symbol" type="button" role="tab" aria-selected="false"
+                        aria-controls="activeTradingViewChart" data-chart="total">
+                        <span class="chart-symbol-icon" aria-hidden="true">📊</span>
+                        <span>TOTAL</span>
+                    </button>
+                    <button class="chart-symbol" type="button" role="tab" aria-selected="false"
+                        aria-controls="activeTradingViewChart" data-chart="btc">
+                        <img class="chart-symbol-image" src="ico/bitcoin-btc-logo.png" alt="">
+                        <span>BTC</span>
+                    </button>
+                    <button class="chart-symbol" type="button" role="tab" aria-selected="false"
+                        aria-controls="activeTradingViewChart" data-chart="eth">
+                        <img class="chart-symbol-image" src="ico/ethereum-eth-logo.png" alt="">
+                        <span>ETH</span>
+                    </button>
+                    <button class="chart-symbol" type="button" role="tab" aria-selected="false"
+                        aria-controls="activeTradingViewChart" data-chart="sol">
+                        <img class="chart-symbol-image" src="ico/solana-sol-logo.svg" alt="">
+                        <span>SOL</span>
+                    </button>
+                    <button class="chart-symbol" type="button" role="tab" aria-selected="false"
+                        aria-controls="activeTradingViewChart" data-chart="chf">
+                        <span class="chart-symbol-icon" aria-hidden="true">🇨🇭</span>
+                        <span>CHF</span>
+                    </button>
+                    <button class="chart-symbol" type="button" role="tab" aria-selected="false"
+                        aria-controls="activeTradingViewChart" data-chart="aud">
+                        <span class="chart-symbol-icon" aria-hidden="true">🇦🇺</span>
+                        <span>AUD</span>
+                    </button>
+                    <button class="chart-symbol" type="button" role="tab" aria-selected="false"
+                        aria-controls="activeTradingViewChart" data-chart="xag" title="XAG - Srebro">
+                        <span class="chart-symbol-icon chart-symbol-icon--silver" aria-hidden="true">Ag</span>
+                        <span>XAG</span>
+                    </button>
+                    <button class="chart-symbol" type="button" role="tab" aria-selected="false"
+                        aria-controls="activeTradingViewChart" data-chart="nvda">
+                        <span class="chart-symbol-icon chart-symbol-icon--nvidia" aria-hidden="true">N</span>
+                        <span>NVIDIA</span>
+                    </button>
+                    <button class="chart-symbol" type="button" role="tab" aria-selected="false"
+                        aria-controls="activeTradingViewChart" data-chart="ant" title="ANT - Anthropic (ANT.NAS-24)">
+                        <span class="chart-symbol-icon chart-symbol-icon--anthropic" aria-hidden="true">AⅠ</span>
+                        <span>ANT</span>
+                    </button>
+                </div>
+
+                <div class="active-chart-title" aria-live="polite">
+                    <b id="activeChartTitle">Grafik - Zlato - XAU</b>
+                </div>
+                <div id="activeTradingViewChart" class="active-tradingview-chart" role="tabpanel"
+                    aria-labelledby="activeChartTitle"></div>
+                </div>
+            </section>
+
+            <section id="market-technical" data-section-panel tabindex="-1" class="technical-analysis-section" aria-label="Tehnička analiza tržišta">
+                <h2 class="section-heading" id="technicalAnalysisTitle">XAU tehnička analiza <!-- Technical Analysis - XAU --></h2>
+                <script type="module"
+                    src="https://widgets.tradingview-widget.com/w/en/tv-technical-analysis.js"></script>
+                <div id="activeTechnicalAnalysis" class="active-technical-analysis"
+                    aria-labelledby="technicalAnalysisTitle"></div>
+            </section>
+
+            <section class="market-widgets" aria-label="Dodatni pregledi tržišta">
+                <section id="market-stock-heatmap" data-section-panel tabindex="-1">
+                <h2 class="section-heading">Heatmap grafik akcija · po kapitalizaciji</h2>
+                <lazy-load class="heatmap-widget">
+                    <template>
+                        <div class="tradingview-widget-container">
+                            <div class="tradingview-widget-container__widget"></div>
+                            <div class="tradingview-widget-copyright"><a
+                                    href="https://www.tradingview.com/heatmap/stock/" rel="noopener nofollow"
+                                    target="_blank"><span class="blue-text">Heatmap grafik akcija
+                                        <!-- Stock Heatmap --></span></a><span
+                                    class="trademark"> <!-- by TradingView --> </span></div>
+                            <script type="text/javascript"
+                                src="https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js" async>
+                                    {
+                                        "exchanges": [],
+                                        "dataSource": "SPX500",
+                                        "grouping": "sector",
+                                        "blockSize": "market_cap_basic",
+                                        "blockColor": "change",
+                                        "locale": "en",
+                                        "symbolUrl": "",
+                                        "colorTheme": "light",
+                                        "hasTopBar": false,
+                                        "isDataSetEnabled": false,
+                                        "isZoomEnabled": true,
+                                        "hasSymbolTooltip": true,
+                                        "isMonoSize": false,
+                                        "width": "100%",
+                                        "height": "100%"
+                                    }
+                                </script>
+                        </div>
+                    </template>
+                </lazy-load>
+                </section>
+
+                <section id="market-crypto-heatmap" data-section-panel tabindex="-1">
+                <h2 class="section-heading">Heatmap grafik kriptovaluta <!-- Crypto Coins Heatmap --></h2>
+                <lazy-load class="heatmap-widget">
+                    <template>
+                        <div class="tradingview-widget-container">
+                            <div class="tradingview-widget-container__widget"></div>
+                            <div class="tradingview-widget-copyright"><a
+                                    href="https://www.tradingview.com/heatmap/crypto/" rel="noopener nofollow"
+                                    target="_blank"><span class="blue-text">Heatmap grafik kriptovaluta
+                                        <!-- Crypto Heatmap --></span></a><span
+                                    class="trademark"> <!-- by TradingView --></span></div>
+                            <script type="text/javascript"
+                                src="https://s3.tradingview.com/external-embedding/embed-widget-crypto-coins-heatmap.js"
+                                async>
+                                    {
+                                        "dataSource": "Crypto",
+                                        "blockSize": "market_cap_calc",
+                                        "blockColor": "24h_close_change|5",
+                                        "locale": "en",
+                                        "symbolUrl": "",
+                                        "colorTheme": "light",
+                                        "hasTopBar": false,
+                                        "isDataSetEnabled": false,
+                                        "isZoomEnabled": true,
+                                        "hasSymbolTooltip": true,
+                                        "isMonoSize": false,
+                                        "width": "100%",
+                                        "height": "100%"
+                                    }
+                                </script>
+                        </div>
+                    </template>
+                </lazy-load>
+                </section>
+
+                <section id="market-crypto-cap" data-section-panel tabindex="-1">
+                <h2 class="section-heading">Kapitalizacija tržišta kriptovaluta</h2>
+                <lazy-load class="crypto-screener-widget" role="region" aria-label="Tabela kapitalizacije kriptovaluta" tabindex="0">
+                    <template>
+                        <div class="tradingview-widget-container">
+                            <div class="tradingview-widget-container__widget"></div>
+                            <div class="tradingview-widget-copyright"><a
+                                    href="https://www.tradingview.com/markets/cryptocurrencies/prices-all/"
+                                    rel="noopener nofollow" target="_blank"><span class="blue-text">Tržište
+                                        kriptovaluta <!-- Crypto markets --></span></a><span class="trademark">
+                                    <!-- by TradingView --></span></div>
+                            <script type="text/javascript"
+                                src="https://s3.tradingview.com/external-embedding/embed-widget-screener.js" async>
+                                    {
+                                        "defaultColumn": "overview",
+                                        "screener_type": "crypto_mkt",
+                                        "displayCurrency": "USD",
+                                        "colorTheme": "light",
+                                        "isTransparent": false,
+                                        "locale": "en",
+                                        "width": "100%",
+                                        "height": 550
+                                    }
+                                </script>
+                        </div>
+                    </template>
+                </lazy-load>
+                </section>
+            </section>
+
+            <section id="market-index-charts" data-section-panel tabindex="-1" class="index-charts" aria-labelledby="external-market-charts-title">
+                <h2 id="external-market-charts-title">Indeksi i prinosi</h2>
+                <div id="index-chart-menu" class="chart-symbol-menu" role="group" aria-label="Izbor indeksa ili prinosa">
+                    <button type="button" class="chart-symbol" data-index="dxy" aria-pressed="false"
+                        data-source="https://www.investing.com/indices/usdollar-chart">
+                        <span class="chart-symbol-icon" aria-hidden="true">&#36;</span><span>DXY</span>
+                    </button>
+                    <button type="button" class="chart-symbol" data-index="spx" aria-pressed="false"
+                        data-source="https://www.investing.com/indices/us-spx-500-chart">
+                        <span class="chart-symbol-icon" aria-hidden="true">&#127482;&#127480;</span><span>S&amp;P 500</span>
+                    </button>
+                    <button type="button" class="chart-symbol" data-index="nasdaq" aria-pressed="false"
+                        data-source="https://www.investing.com/indices/nasdaq-composite-chart">
+                        <span class="chart-symbol-icon" aria-hidden="true">&#128200;</span><span>NASDAQ</span>
+                    </button>
+                    <button type="button" class="chart-symbol" data-index="kospi" aria-pressed="false"
+                        data-source="https://www.investing.com/indices/kospi-chart">
+                        <span class="chart-symbol-icon" aria-hidden="true">&#127472;&#127479;</span><span>KOSPI</span>
+                    </button>
+                    <button type="button" class="chart-symbol" data-index="nikkei" aria-pressed="false"
+                        data-source="https://www.investing.com/indices/japan-ni225-chart">
+                        <span class="chart-symbol-icon" aria-hidden="true">&#127471;&#127477;</span><span>NIKKEI</span>
+                    </button>
+                    <button type="button" class="chart-symbol" data-index="sse" aria-pressed="false" title="Shanghai Composite"
+                        data-source="https://www.investing.com/indices/shanghai-composite-chart">
+                        <span class="chart-symbol-icon" aria-hidden="true">&#127464;&#127475;</span><span>SSE</span>
+                    </button>
+                    <button type="button" class="chart-symbol" data-index="us2y" aria-pressed="false"
+                        data-source="https://www.investing.com/rates-bonds/u.s.-2-year-bond-yield-streaming-chart">
+                        <span class="chart-symbol-icon" aria-hidden="true">%</span><span>US 2Y</span>
+                    </button>
+                    <button type="button" class="chart-symbol" data-index="us10y" aria-pressed="false"
+                        data-source="https://www.investing.com/rates-bonds/u.s.-10-year-bond-yield-streaming-chart">
+                        <span class="chart-symbol-icon" aria-hidden="true">%</span><span>US 10Y</span>
+                    </button>
+                </div>
+                <p><span id="index-chart-status" role="status"></span> <strong id="index-chart-quote"></strong></p>
+                <label id="index-chart-style" class="index-chart-style" hidden>
+                    <input id="index-chart-candles" type="checkbox" role="switch" aria-label="Sve&#263;ice" checked>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 5v4m0 7v4m7-18v4m0 7v4m7-9v4m0 7v3"/>
+                        <path d="M3 9h4v7H3zM10 6h4v7h-4zM17 12h4v7h-4z"/>
+                    </svg>
+                </label>
+                <div id="index-chart-output"></div>
+                <a id="index-chart-source" target="_blank" rel="noopener" hidden>Otvorite grafikon na Investing.com</a>
+            </section>
+
+            <template id="legacyTradingViewCharts">
+            <div>
+                <b>Grafik - Zlato - XAU</b>
+            </div>
+
+                        <lazy-load>
+
+                <template>
+
+                        <!-- XAU -->
+                            <!-- TradingView Widget BEGIN -->
+                            <div class="tradingview-widget-container">
+                                <div class="tradingview-widget-container__widget"></div>
+                                <div class="tradingview-widget-copyright"><a
+                                        href="https://www.tradingview.com/symbols/XAUUSD/?exchange=OANDA" rel="noopener nofollow"
+                                        target="_blank"><span class="blue-text">XAU grafik <!-- chart --></span></a><span
+                                        class="trademark"> <!-- by
+                                        TradingView --></span></div>
+                                <script type="text/javascript"
+                                    src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+                                        {
+                                            "allow_symbol_change": true,
+                                                "calendar": false,
+                                                    "details": false,
+                                                        "hide_side_toolbar": true,
+                                                            "hide_top_toolbar": false,
+                                                                "hide_legend": false,
+                                                                    "hide_volume": false,
+                                                                        "hotlist": false,
+                                                                            "interval": "D",
+                                                                                "locale": "en",
+                                                                                    "save_image": true,
+                                                                                        "style": "1",
+                                                                                            "symbol": "OANDA:XAUUSD",
+                                                                                                "theme": "light",
+                                                                                                    "timezone": "Etc/UTC",
+                                                                                                        "backgroundColor": "#ffffff",
+                                                                                                            "gridColor": "rgba(46, 46, 46, 0.06)",
+                                                                                                                "watchlist": [],
+                                                                                                                    "withdateranges": false,
+                                                                                                                        "compareSymbols": [],
+                                                                                                                            "studies": [],
+                                                                                                                                "width": "100%",
+                                                                                                                                    "height": 500
+                                        }
+                                    </script>
+                            </div>
+                            <!-- TradingView Widget END -->
+                    
+                </template>
+
+            </lazy-load>
+
+
+
+
+            <div>
+                <b>Grafik - Nafta - XBR</b>
+            </div>
+
+            <!-- XBR -->
+
+            <!-- TradingView Widget BEGIN -->
+            <lazy-load>
+                <template>
+                    <div class="tradingview-widget-container">
+                        <div class="tradingview-widget-container__widget"></div>
+                        <div class="tradingview-widget-copyright"><a
+                                href="https://www.tradingview.com/symbols/XBRUSD/?exchange=ICMARKETS" rel="noopener nofollow"
+                                target="_blank"><span class="blue-text">XBR grafik <!-- chart --></span></a><span
+                                class="trademark"> <!-- by
+                                TradingView --></span></div>
+                        <script type="text/javascript"
+                            src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+                                {
+                                    "allow_symbol_change": true,
+                                        "calendar": false,
+                                            "details": false,
+                                                "hide_side_toolbar": true,
+                                                    "hide_top_toolbar": false,
+                                                        "hide_legend": false,
+                                                            "hide_volume": false,
+                                                                "hotlist": false,
+                                                                    "interval": "D",
+                                                                        "locale": "en",
+                                                                            "save_image": true,
+                                                                                "style": "1",
+                                                                                    "symbol": "ICMARKETS:XBRUSD",
+                                                                                        "theme": "light",
+                                                                                            "timezone": "Etc/UTC",
+                                                                                                "backgroundColor": "#ffffff",
+                                                                                                    "gridColor": "rgba(46, 46, 46, 0.06)",
+                                                                                                        "watchlist": [],
+                                                                                                            "withdateranges": false,
+                                                                                                                "compareSymbols": [],
+                                                                                                                    "studies": [],
+                                                                                                                        "width": "100%",
+                                                                                                                            "height": 500
+                                }
+                            </script>
+                    </div>
+                </template>
+            </lazy-load>
+            <!-- TradingView Widget END -->
+
+            <div>
+                <b>Grafik - Crypto Total Market Cap - TOTAL </b>
+            </div>
+
+            <!-- Crypto Total Market Cap -->
+
+            <!-- TradingView Widget BEGIN -->
+            <lazy-load>
+                <template>
+                    <div class="tradingview-widget-container">
+                        <div class="tradingview-widget-container__widget"></div>
+                        <div class="tradingview-widget-copyright"><a
+                                href="https://www.tradingview.com/symbols/TOTAL/?exchange=CRYPTOCAP" rel="noopener nofollow"
+                                target="_blank"><span class="blue-text">Kripto TOTAL <!-- chart --></span></a><span
+                                class="trademark"> <!-- by TradingView --> </span></div>
+                        <script type="text/javascript"
+                            src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+                                {
+                                    "allow_symbol_change": true,
+                                        "calendar": false,
+                                            "details": false,
+                                                "hide_side_toolbar": true,
+                                                    "hide_top_toolbar": false,
+                                                        "hide_legend": false,
+                                                            "hide_volume": false,
+                                                                "hotlist": false,
+                                                                    "interval": "D",
+                                                                        "locale": "en",
+                                                                            "save_image": true,
+                                                                                "style": "1",
+                                                                                    "symbol": "CRYPTOCAP:TOTAL",
+                                                                                        "theme": "light",
+                                                                                            "timezone": "Etc/UTC",
+                                                                                                "backgroundColor": "#ffffff",
+                                                                                                    "gridColor": "rgba(46, 46, 46, 0.06)",
+                                                                                                        "watchlist": [],
+                                                                                                            "withdateranges": false,
+                                                                                                                "compareSymbols": [],
+                                                                                                                    "studies": [],
+                                                                                                                        "width": "100%",
+                                                                                                                            "height": 500
+                                }
+                            </script>
+                    </div>
+                </template>
+            </lazy-load>
+            <!-- TradingView Widget END -->
+
+            <div>
+                <b>Grafik - BTC</b>
+            </div>
+
+            <!-- BTC -->
+
+            <!-- TradingView Widget BEGIN -->
+            <lazy-load>
+                <template>
+                    <div class="tradingview-widget-container">
+                        <div class="tradingview-widget-container__widget"></div>
+                        <div class="tradingview-widget-copyright"><a
+                                href="https://www.tradingview.com/symbols/BTCUSD/?exchange=BITSTAMP" rel="noopener nofollow"
+                                target="_blank"><span class="blue-text">BTC grafik <!-- Bitcoin price --></span></a><span
+                                class="trademark"> <!-- by
+                                TradingView --></span></div>
+                        <script type="text/javascript"
+                            src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+                                {
+                                    "allow_symbol_change": true,
+                                        "calendar": false,
+                                            "details": false,
+                                                "hide_side_toolbar": true,
+                                                    "hide_top_toolbar": false,
+                                                        "hide_legend": false,
+                                                            "hide_volume": false,
+                                                                "hotlist": false,
+                                                                    "interval": "D",
+                                                                        "locale": "en",
+                                                                            "save_image": true,
+                                                                                "style": "1",
+                                                                                    "symbol": "BITSTAMP:BTCUSD",
+                                                                                        "theme": "light",
+                                                                                            "timezone": "Etc/UTC",
+                                                                                                "backgroundColor": "#ffffff",
+                                                                                                    "gridColor": "rgba(46, 46, 46, 0.06)",
+                                                                                                        "watchlist": [],
+                                                                                                            "withdateranges": false,
+                                                                                                                "compareSymbols": [],
+                                                                                                                    "studies": [],
+                                                                                                                        "width": "100%",
+                                                                                                                            "height": 500
+                                }
+                            </script>
+                    </div>
+                </template>
+            </lazy-load>
+            <!-- TradingView Widget END -->
+
+            <div>
+                <b>Grafik - ETH</b>
+            </div>
+
+            <!-- ETH -->
+
+            <!-- TradingView Widget BEGIN -->
+            <lazy-load>
+                <template>
+                    <div class="tradingview-widget-container">
+                        <div class="tradingview-widget-container__widget"></div>
+                        <div class="tradingview-widget-copyright"><a
+                                href="https://www.tradingview.com/symbols/ETHUSD/?exchange=COINBASE" rel="noopener nofollow"
+                                target="_blank"><span class="blue-text">ETH grafik <!-- Ethereum price --></span></a><span
+                                class="trademark"> <!-- by
+                                TradingView --></span></div>
+                        <script type="text/javascript"
+                            src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+                                {
+                                    "allow_symbol_change": true,
+                                        "calendar": false,
+                                            "details": false,
+                                                "hide_side_toolbar": true,
+                                                    "hide_top_toolbar": false,
+                                                        "hide_legend": false,
+                                                            "hide_volume": false,
+                                                                "hotlist": false,
+                                                                    "interval": "D",
+                                                                        "locale": "en",
+                                                                            "save_image": true,
+                                                                                "style": "1",
+                                                                                    "symbol": "COINBASE:ETHUSD",
+                                                                                        "theme": "light",
+                                                                                            "timezone": "Etc/UTC",
+                                                                                                "backgroundColor": "#ffffff",
+                                                                                                    "gridColor": "rgba(46, 46, 46, 0.06)",
+                                                                                                        "watchlist": [],
+                                                                                                            "withdateranges": false,
+                                                                                                                "compareSymbols": [],
+                                                                                                                    "studies": [],
+                                                                                                                        "width": "100%",
+                                                                                                                            "height": 500
+                                }
+                            </script>
+                    </div>
+                </template>
+            </lazy-load>
+            <!-- TradingView Widget END -->
+
+
+            <div>
+                <b>Grafik - Solana</b>
+            </div>
+
+            <!-- Solana -->
+
+            <!-- TradingView Widget BEGIN -->
+            <lazy-load>
+                <template>
+                    <div class="tradingview-widget-container">
+                        <div class="tradingview-widget-container__widget"></div>
+                        <div class="tradingview-widget-copyright"><a
+                                href="https://www.tradingview.com/symbols/SOLUSDT/?exchange=BINANCE" rel="noopener nofollow"
+                                target="_blank"><span class="blue-text">SOL<!-- USDT --> grafik <!-- price --></span></a><span
+                                class="trademark"> <!-- by TradingView --></span></div>
+                        <script type="text/javascript"
+                            src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+                                {
+                                    "allow_symbol_change": true,
+                                        "calendar": false,
+                                            "details": false,
+                                                "hide_side_toolbar": true,
+                                                    "hide_top_toolbar": false,
+                                                        "hide_legend": false,
+                                                            "hide_volume": false,
+                                                                "hotlist": false,
+                                                                    "interval": "D",
+                                                                        "locale": "en",
+                                                                            "save_image": true,
+                                                                                "style": "1",
+                                                                                    "symbol": "BINANCE:SOLUSDT",
+                                                                                        "theme": "light",
+                                                                                            "timezone": "Etc/UTC",
+                                                                                                "backgroundColor": "#ffffff",
+                                                                                                    "gridColor": "rgba(46, 46, 46, 0.06)",
+                                                                                                        "watchlist": [],
+                                                                                                            "withdateranges": false,
+                                                                                                                "compareSymbols": [],
+                                                                                                                    "studies": [],
+                                                                                                                        "width": "100%",
+                                                                                                                            "height": 500
+                                }
+                            </script>
+                    </div>
+                </template>
+            </lazy-load>
+            <!-- TradingView Widget END -->
+
+            <div>
+                <b>Forex - Grafik - CHF</b>
+            </div>
+
+            <!-- CHF -->
+
+            <!-- TradingView Widget BEGIN -->
+            <lazy-load>
+                <template>
+                    <div class="tradingview-widget-container">
+                        <div class="tradingview-widget-container__widget"></div>
+                        <div class="tradingview-widget-copyright"><a
+                                href="https://www.tradingview.com/symbols/CHFUSD/?exchange=FX_IDC" rel="noopener nofollow"
+                                target="_blank"><span class="blue-text">CHF<!-- USD --> grafik <!-- chart --> </span></a><span
+                                class="trademark"> <!-- by TradingView --> </span></div>
+                        <script type="text/javascript"
+                            src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+                                {
+                                    "allow_symbol_change": true,
+                                        "calendar": false,
+                                            "details": false,
+                                                "hide_side_toolbar": true,
+                                                    "hide_top_toolbar": false,
+                                                        "hide_legend": false,
+                                                            "hide_volume": false,
+                                                                "hotlist": false,
+                                                                    "interval": "D",
+                                                                        "locale": "en",
+                                                                            "save_image": true,
+                                                                                "style": "1",
+                                                                                    "symbol": "FX_IDC:CHFUSD",
+                                                                                        "theme": "light",
+                                                                                            "timezone": "Etc/UTC",
+                                                                                                "backgroundColor": "#ffffff",
+                                                                                                    "gridColor": "rgba(46, 46, 46, 0.06)",
+                                                                                                        "watchlist": [],
+                                                                                                            "withdateranges": false,
+                                                                                                                "compareSymbols": [],
+                                                                                                                    "studies": [],
+                                                                                                                        "width": "100%",
+                                                                                                                            "height": 500
+                                }
+                            </script>
+                    </div>
+                </template>
+            </lazy-load>
+            <!-- TradingView Widget END -->
+
+            <div>
+                <b>Forex - Grafik - AUD</b>
+            </div>
+
+            <!-- AUD -->
+
+            <!-- TradingView Widget BEGIN -->
+            <lazy-load>
+                <template>
+                    <div class="tradingview-widget-container">
+                        <div class="tradingview-widget-container__widget"></div>
+                        <div class="tradingview-widget-copyright"><a
+                                href="https://www.tradingview.com/symbols/AUDUSD/?exchange=OANDA" rel="noopener nofollow"
+                                target="_blank"><span class="blue-text">AUD<!-- USD --> grafik <!-- chart --></span></a><span
+                                class="trademark"> <!-- by TradingView --></span></div>
+                        <script type="text/javascript"
+                            src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+                                {
+                                    "allow_symbol_change": true,
+                                        "calendar": false,
+                                            "details": false,
+                                                "hide_side_toolbar": true,
+                                                    "hide_top_toolbar": false,
+                                                        "hide_legend": false,
+                                                            "hide_volume": false,
+                                                                "hotlist": false,
+                                                                    "interval": "D",
+                                                                        "locale": "en",
+                                                                            "save_image": true,
+                                                                                "style": "1",
+                                                                                    "symbol": "OANDA:AUDUSD",
+                                                                                        "theme": "light",
+                                                                                            "timezone": "Etc/UTC",
+                                                                                                "backgroundColor": "#ffffff",
+                                                                                                    "gridColor": "rgba(46, 46, 46, 0.06)",
+                                                                                                        "watchlist": [],
+                                                                                                            "withdateranges": false,
+                                                                                                                "compareSymbols": [],
+                                                                                                                    "studies": [],
+                                                                                                                        "width": "100%",
+                                                                                                                            "height": 500
+                                }
+                            </script>
+                    </div>
+                </template>
+            </lazy-load>
+            <!-- TradingView Widget END -->
+
+            <div>
+                <b>Berza - Grafik - NVIDIA</b>
+            </div>
+
+            <!-- NVIDIA -->
+
+            <!-- TradingView Widget BEGIN -->
+            <lazy-load>
+                <template>
+                    <div class="tradingview-widget-container">
+                        <div class="tradingview-widget-container__widget"></div>
+                        <div class="tradingview-widget-copyright"><a
+                                href="https://www.tradingview.com/symbols/NVDA/?exchange=NASDAQ"
+                                rel="noopener nofollow" target="_blank"><span class="blue-text">NVIDIA
+                                    grafik <!-- chart --></span></a><span
+                                class="trademark"> <!-- by TradingView --></span></div>
+                        <script type="text/javascript"
+                            src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+                                {
+                                    "allow_symbol_change": true,
+                                        "calendar": false,
+                                            "details": false,
+                                                "hide_side_toolbar": true,
+                                                    "hide_top_toolbar": false,
+                                                        "hide_legend": false,
+                                                            "hide_volume": false,
+                                                                "hotlist": false,
+                                                                    "interval": "D",
+                                                                        "locale": "en",
+                                                                            "save_image": true,
+                                                                                "style": "1",
+                                                                                    "symbol": "NASDAQ:NVDA",
+                                                                                        "theme": "light",
+                                                                                            "timezone": "Etc/UTC",
+                                                                                                "backgroundColor": "#ffffff",
+                                                                                                    "gridColor": "rgba(46, 46, 46, 0.06)",
+                                                                                                        "watchlist": [],
+                                                                                                            "withdateranges": false,
+                                                                                                                "compareSymbols": [],
+                                                                                                                    "studies": [],
+                                                                                                                        "width": "100%",
+                                                                                                                            "height": 500
+                                }
+                            </script>
+                    </div>
+                </template>
+            </lazy-load>
+            <!-- TradingView Widget END -->
+
+            </template>
+
+
+
+        </div>
+
+        <div id="zacelje">
+            © 2025-26 A-Luković
+        </div>
+
+
+
+    </div>
+
+    <aside class="section-status-strip" aria-label="Sažetak tržišta i FX sesija">
+        <time id="sectionStatusClock"></time>
+        <span class="section-status-app" title="Trenutno otvorena aplikacija: A-L market">
+            <span>Trenutno otvorena aplikacija:</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M6 16l5-6 4 3 6-8m-5 0h5v5"/></svg>
+            A-L market
+        </span>
+        <al-market-status class="section-status-scroll" data-market-layout></al-market-status>
+        <button id="open-alarm-list" type="button" aria-haspopup="dialog" aria-label="Alarmi za cenu" title="Alarmi za cenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
+        <button id="refresh-market-page" type="button" aria-label="Osveži stranicu" title="Osveži stranicu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button>
+    </aside>
+
+    <dialog id="portfolio-notice-dialog" aria-labelledby="portfolio-notice-title" aria-describedby="portfolio-notice-text">
+        <button type="button" aria-label="Zatvori obaveštenje" autofocus>×</button>
+        <h2 id="portfolio-notice-title">Status portfolija</h2>
+        <p id="portfolio-notice-text"></p>
+    </dialog>
+
+    <dialog id="alarm-list-dialog" class="alarm-dialog market-settings-dialog" aria-labelledby="alarm-list-title">
+        <header class="alarm-list-heading">
+            <h2 id="alarm-list-title">Alarmi za cenu</h2>
+            <button type="button" id="new-price-alarm"><span aria-hidden="true">＋</span> Novi alarm</button>
+            <button type="button" id="refresh-price-alarms" aria-label="Osveži cene alarma" title="Osveži cene alarma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button>
+            <div class="alarm-list-heading-end">
+                <p id="alarm-list-status" role="status"></p>
+                <button class="alarm-close" type="button" aria-label="Umanji prozor alarma" title="Umanji prozor alarma">−</button>
+            </div>
+        </header>
+        <div class="alarm-list-body">
+            <div id="alarm-cards"></div>
+        </div>
+    </dialog>
+
+    <template id="alarm-sound-template">
+        <div class="alert-sound-controls">
+            <button type="button" data-alarm-sound="stop" aria-label="Zaustavi zvuk" title="Zaustavi zvuk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l11-2v12M9 17a3 2 0 1 1-6 0 3 2 0 1 1 6 0zm11-2a3 2 0 1 1-6 0 3 2 0 1 1 6 0zM3 3l18 18"/></svg></button>
+            <button type="button" data-alarm-sound="replay" aria-label="Ponovo pusti zvuk" title="Ponovo pusti zvuk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l11-2v12M9 17a3 2 0 1 1-6 0 3 2 0 1 1 6 0zm11-2a3 2 0 1 1-6 0 3 2 0 1 1 6 0z"/></svg></button>
+            <label><input type="checkbox" data-alarm-sound="enabled"> Zvučni signal</label>
+            <label>Trajanje zvuka (s) <input data-alarm-sound="duration" type="number" min="1" max="120" step="1" required></label>
+        </div>
+    </template>
+
+    <dialog id="price-settings" class="alarm-dialog market-settings-dialog" aria-labelledby="price-settings-title">
+        <button class="alarm-close" type="button" aria-label="Zatvori podešavanja">×</button>
+        <h2 id="price-settings-title">Podešavanja</h2>
+        <div class="market-settings-layout">
+            <nav class="market-settings-nav" aria-label="Kategorije podešavanja">
+                <button type="button" aria-current="true" aria-controls="alarm-settings-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Alarmi za cenu</span></button>
+                <button type="button" aria-controls="market-layout-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM9 4v16M15 4v16"/></svg><span>Prikaz instrumenata</span></button>
+                <button type="button" aria-controls="status-strip-settings-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 14h18M7 16.5h2m3 0h5"/></svg><span>Donja traka</span></button>
+                <button type="button" aria-controls="portfolio-ticker-settings-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v12H9l-6 4zM7 9h10M7 13h7"/></svg><span>Obaveštenje o portfoliju</span></button>
+            </nav>
+            <section id="alarm-settings-panel" class="market-settings-panel">
+                <h3>Alarmi za cenu</h3>
+            <form id="price-alarm-form">
+                <label>Instrument <select name="symbol"><option value="btc">BTC</option><option value="eth">ETH</option><option value="xau">XAU</option></select></label>
+                <p id="alarm-quote"></p>
+                <fieldset class="alarm-choice-group">
+                    <legend>Uslov</legend>
+                    <label><input type="radio" name="direction" value="above" checked> <svg class="change-up" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8m-6 0h6v6"/></svg> Dostigne ili pređe cilj</label>
+                    <label><input type="radio" name="direction" value="below"> <svg class="change-down" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l6 6 4-4 8 8m-6 0h6v-6"/></svg> Dostigne ili padne ispod cilja</label>
+                </fieldset>
+                <div class="alarm-target-row">
+                    <label>Ciljna cena <input name="target" type="number" min="0.000001" step="any" required></label>
+                    <button type="button" id="copy-alarm-price" title="Unesi trenutnu cenu" aria-label="Unesi trenutnu cenu" disabled>
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+                    </button>
+                </div>
+                <fieldset class="alarm-choice-group">
+                    <legend>Zvučni signal</legend>
+                    <label><input name="sound" type="checkbox" checked> Uključi zvuk alarma</label>
+                    <div class="alarm-tone-row" data-melody-direction="above">
+                        <label><input type="radio" name="tone" value="napredak" checked> Napredak</label>
+                        <button type="button" data-preview-tone="napredak" aria-label="Pusti melodiju Napredak">▶</button>
+                        <button type="button" data-pause-tone="napredak" aria-label="Pauziraj melodiju Napredak" disabled>⏸</button>
+                        <select data-melody-volume="napredak" aria-label="Jačina melodije napredak"><option value="1">×1</option><option value="5">×5</option><option value="10" selected>×10</option></select>
+                    </div>
+                    <div class="alarm-tone-row" data-melody-direction="above">
+                        <label><input type="radio" name="tone" value="zamah"> Zamah</label>
+                        <button type="button" data-preview-tone="zamah" aria-label="Pusti melodiju Zamah">▶</button>
+                        <button type="button" data-pause-tone="zamah" aria-label="Pauziraj melodiju Zamah" disabled>⏸</button>
+                        <select data-melody-volume="zamah" aria-label="Jačina melodije zamah"><option value="1">×1</option><option value="5" selected>×5</option><option value="10">×10</option></select>
+                    </div>
+                    <div class="alarm-tone-row" data-melody-direction="below" hidden>
+                        <label><input type="radio" name="tone" value="oprez"> Oprez</label>
+                        <button type="button" data-preview-tone="oprez" aria-label="Pusti melodiju Oprez">▶</button>
+                        <button type="button" data-pause-tone="oprez" aria-label="Pauziraj melodiju Oprez" disabled>⏸</button>
+                        <select data-melody-volume="oprez" aria-label="Jačina melodije oprez"><option value="1">×1</option><option value="5" selected>×5</option><option value="10">×10</option></select>
+                    </div>
+                    <div class="alarm-tone-row" data-melody-direction="below" hidden>
+                        <label><input type="radio" name="tone" value="usporavanje"> Usporenje</label>
+                        <button type="button" data-preview-tone="usporavanje" aria-label="Pusti melodiju Usporenje">▶</button>
+                        <button type="button" data-pause-tone="usporavanje" aria-label="Pauziraj melodiju Usporenje" disabled>⏸</button>
+                        <select data-melody-volume="usporavanje" aria-label="Jačina melodije Usporenje"><option value="1">×1</option><option value="5">×5</option><option value="10" selected>×10</option></select>
+                    </div>
+                </fieldset>
+                <label>Trajanje zvuka (s) <input name="duration" type="number" min="1" max="120" step="1" value="120" required></label>
+                <div class="alarm-actions">
+                    <button type="submit"><span aria-hidden="true">✓</span> Sačuvaj i aktiviraj</button>
+                    <button type="button" data-alarm-action="toggle"></button>
+                    <button type="button" data-alarm-action="delete"><span aria-hidden="true">×</span> Obriši</button>
+                </div>
+                <p id="alarm-settings-status" role="status"></p>
+            </form>
+            </section>
+            <section id="market-layout-panel" class="market-settings-panel" hidden>
+                <h3>Prikaz instrumenata</h3>
+                <fieldset>
+                    <legend>Instrumenti u pregledu tržišta</legend>
+                    <label><input type="radio" name="market-layout" value="gold" checked> BTC, XAU i ETH</label>
+                    <label><input type="radio" name="market-layout" value="crypto"> BTC, ETH i SOL</label>
+                </fieldset>
+            </section>
+            <section id="status-strip-settings-panel" class="market-settings-panel" hidden>
+                <h3>Donja traka</h3>
+                <fieldset>
+                    <legend>Prikaz datuma, tržišta i FX sesija</legend>
+                    <label><input type="radio" name="status-strip" value="on" checked> Uključeno</label>
+                    <label><input type="radio" name="status-strip" value="off"> Isključeno</label>
+                </fieldset>
+            </section>
+            <section id="portfolio-ticker-settings-panel" class="market-settings-panel" hidden>
+                <h3>Trčeće obaveštenje o statusu portfolija</h3>
+                <fieldset>
+                    <legend>Prikaz obaveštenja</legend>
+                    <label><input type="radio" name="portfolio-ticker" value="on"> Uključeno</label>
+                    <label><input type="radio" name="portfolio-ticker" value="off" checked> Isključeno</label>
+                </fieldset>
+            </section>
+        </div>
+    </dialog>
+
+    <script src="price-alarms.js"></script>
+    <script src="portfolio.js"></script>
+    <script src="platform-nav.js"></script>
+    <script src="market-status.js"></script>
+    <script src="market.js"></script>
+
+</body>
+
+</html>

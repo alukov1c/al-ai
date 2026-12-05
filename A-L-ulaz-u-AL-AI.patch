@@ -1,0 +1,16 @@
+diff --git a/public/al-navigacija.js b/public/al-navigacija.js
+index 05f88cd..4706314 100644
+--- a/public/al-navigacija.js
++++ b/public/al-navigacija.js
+@@ -114,10 +114,7 @@
+         const lokalna = url.startsWith('/');
+         veza.className = 'al-nav-stavka';
+         veza.href = lokalna || id === 'ai' || id === 'market' ? url : `/al-segment.html?segment=${id}`;
+-        if (id === 'ai') {
+-            veza.target = '_blank';
+-            veza.rel = 'noopener';
+-        }
++        if (id === 'ai') veza.target = '_top';
+         if (aktivnaStavka?.[0] === id) {
+             veza.setAttribute('aria-current', 'page');
+         }
