@@ -101,6 +101,8 @@ body .login-panel { min-height: calc(100dvh - var(--platform-status)); padding-b
     }
     #platformNav a, #platformNav button { min-height: 44px; }
     #platformHome, #platformToggle { flex-shrink: 0; }
+    #platformToggle[aria-expanded="false"] svg { transform: rotate(180deg); }
+    #platformToggle[aria-expanded="true"] svg { transform: none; }
     #platformHome::after { inset: calc(50% + 5px) auto auto 22px; }
     #platformNav:not(.expanded) #platformLinks { display: none; }
     #platformLinks { min-height: 0; overflow-y: auto; }
