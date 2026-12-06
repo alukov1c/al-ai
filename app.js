@@ -10,8 +10,6 @@ const historyElement = $('#history');
 const sidebar = $('#sidebar');
 const appShell = $('.app-shell');
 const sidebarToggle = $('#sidebarToggle');
-const appMenu = $('#appMenu');
-const appMenuToggle = $('#appMenuToggle');
 const STORAGE_KEY = 'al-ai-conversations';
 let conversations = [];
 let activeId = null;
@@ -127,11 +125,13 @@ function signedOut(message = '') {
   document.querySelectorAll('dialog[open]').forEach((dialog) => dialog.close());
   appShell.hidden = true;
   $('#loginPanel').hidden = false;
+  setAccessView('choice');
+  $('#accessStatus').textContent = message;
+  $('#accessStatus').hidden = !message;
   $('#pendingPanel').hidden = true;
   $('#googleLinkForm').reset();
   $('#googleLinkButton').replaceChildren();
-  if (googleClientId) prepareGoogle().catch(() => {});
-  $('#loginError').textContent = message;
+  $('#loginError').textContent = '';
   setBusy(false);
 }
 function parseApiPayload(source,status){
@@ -150,7 +150,7 @@ async function api(url, method = 'GET', body) {
   }catch(cause){const error=new Error('Veza sa serverom je prekinuta. Proverite vezu i dostupnost hostinga.');error.retryable=true;error.status=0;throw error;}
   let data;try{data=parseApiPayload(await response.text(),response.status);}catch(error){if(response.status===401&&requestEpoch===epoch&&currentUser)signedOut(error.message);throw error;}
   if (!response.ok) {
-    if (response.status === 401 && requestEpoch===epoch && url !== '/api/login' && url !== '/api/google/login') signedOut(currentUser ? data.error : '');
+    if (response.status === 401 && requestEpoch===epoch && currentUser && url !== '/api/login' && url !== '/api/google/login') signedOut(currentUser ? data.error : '');
     const error=new Error(data.error || 'Zahtev nije uspeo.');error.status=response.status;error.retryable=[408,429,500,502,503,504].includes(response.status);throw error;
   }
   return data;
@@ -660,6 +660,10 @@ async function enterApp(result) {
   restoreSidebarSections();
   csrfToken = result.csrfToken;
   $('#loginPanel').hidden = true;
+  $('#guestAccess').hidden = true;
+  $('#guestAnswer').textContent = '';
+  $('#guestAnswer').hidden = true;
+  $('#guestForm').reset();
   $('#pendingPanel').hidden = result.user.approvalState !== 'pending';
   appShell.hidden = result.user.approvalState !== 'approved';
   $('#passwordButton').hidden = !result.user.hasPassword;
@@ -818,24 +822,6 @@ function setSidebarState(open) {
   sidebarToggle.setAttribute('aria-label', open ? 'Sklopi bočni panel' : 'Otvori bočni panel');
 }
 
-function setAppMenuState(open) {
-  appMenu.classList.toggle('open', open);
-  appMenuToggle.setAttribute('aria-expanded', String(open));
-  appMenuToggle.setAttribute('aria-label', open ? 'Zatvori meni aplikacija' : 'Otvori meni aplikacija');
-}
-
-appMenuToggle.addEventListener('click', (event) => {
-  event.stopPropagation();
-  setAppMenuState(!appMenu.classList.contains('open'));
-});
-appMenu.addEventListener('click', (event) => event.stopPropagation());
-document.addEventListener('click', () => setAppMenuState(false));
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') setAppMenuState(false);
-});
-window.addEventListener('resize', () => {
-  if (window.innerWidth > 700) setAppMenuState(false);
-});
 
 sidebarToggle.addEventListener('click', () => setSidebarState(false));
 document.querySelector('#menuButton').addEventListener('click', () => {
@@ -915,15 +901,100 @@ $('#googleLinkForm').addEventListener('submit', async (event) => {
   try { await prepareGoogle(true, $('#googleLinkPassword').value); }
   finally { $('#googleLinkPassword').value = ''; $('#googleLinkSubmit').disabled = false; }
 });
+let accessView = 'choice';
+let guestSelection = 0;
+
+function setAccessView(view) {
+  guestSelection++;
+  accessView = view;
+  $('#accessChoice').hidden = view !== 'choice';
+  $('#guestAccess').hidden = !['guest', 'guest-complete'].includes(view);
+  $('#loginOptions').hidden = !['login', 'guest-complete'].includes(view);
+  $('#backToAccessChoice').hidden = view === 'choice';
+  $('#accessStatus').hidden = true;
+  if (view === 'login' || view === 'guest-complete') {
+    if (googleClientId && !$('#googleButton').firstChild) prepareGoogle().catch(() => {});
+  }
+}
+
+function showGuestQuota(remaining) {
+  $('#guestRemaining').textContent = 'Preostali promptovi: ' + remaining + ' od 3.';
+  $('#guestForm').hidden = remaining === 0;
+  if (remaining === 0) {
+    $('#guestRemaining').textContent += ' Prijavite se ili zatražite nalog za nastavak.';
+    setAccessView('guest-complete');
+  }
+}
+
+$('#chooseLogin').addEventListener('click', () => {
+  setAccessView('login');
+  $('#loginUsername').focus();
+});
+
+$('#backToAccessChoice').addEventListener('click', () => {
+  const previousView = accessView;
+  setAccessView('choice');
+  $(previousView === 'login' ? '#chooseLogin' : '#chooseGuest').focus();
+});
+
+$('#chooseGuest').addEventListener('click', async () => {
+  setAccessView('guest');
+  const selection = guestSelection;
+  $('#guestForm').hidden = true;
+  $('#guestError').hidden = true;
+  $('#guestRemaining').textContent = 'Proverava se broj preostalih promptova.';
+  $('#guestProfileTitle').focus();
+  try {
+    const result = await api('/api/guest/chat');
+    if (selection === guestSelection && !currentUser) showGuestQuota(result.remaining);
+  } catch (error) {
+    if (selection !== guestSelection || currentUser) return;
+    $('#guestRemaining').textContent = '';
+    $('#guestError').textContent = error.message;
+    $('#guestError').hidden = false;
+  }
+});
+$('#guestForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const prompt = $('#guestPrompt');
+  const button = $('#guestSubmit');
+  const status = $('#guestError');
+  if (button.disabled || !prompt.value.trim()) return;
+  const requestEpoch = epoch;
+  button.disabled = true;
+  $('#backToAccessChoice').disabled = true;
+  status.hidden = true;
+  try {
+    const result = await api('/api/guest/chat', 'POST', { prompt: prompt.value });
+    if (requestEpoch !== epoch) return;
+    $('#guestAnswer').textContent = result.answer;
+    $('#guestAnswer').hidden = false;
+    prompt.value = '';
+    showGuestQuota(result.remaining);
+  } catch (error) {
+    if (requestEpoch !== epoch) return;
+    if (error.status === 429) showGuestQuota(0);
+    else {
+      status.textContent = error.message;
+      status.hidden = false;
+    }
+  } finally {
+    button.disabled = false;
+    $('#backToAccessChoice').disabled = false;
+  }
+});
 (async () => {
   try {
     const config = await api('/api/config');
     googleClientId = config.googleClientId;
     $('#googleSection').hidden = !googleClientId;
     try { await enterApp(await api('/api/me')); }
-    catch (error) { if (currentUser) notice(error.message); }
-    if (!currentUser && googleClientId && googleVersion === 0) await prepareGoogle();
-  } catch { $('#loginError').textContent = 'Server nije dostupan. Osvežite stranicu i pokušajte ponovo.'; }
+    catch (error) {
+      if (currentUser) notice(error.message);
+      else if (error.status !== 401) throw error;
+    }
+    if (!currentUser && !$('#loginOptions').hidden && googleClientId && googleVersion === 0) await prepareGoogle();
+  } catch { $('#accessStatus').textContent = 'Server nije dostupan. Osvežite stranicu i pokušajte ponovo.'; $('#accessStatus').hidden = false; }
 })();
 
 async function downloadDocument(format, conversationId, messageId) {

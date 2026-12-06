@@ -6,6 +6,8 @@
 .account-form { display:grid; gap:14px; }
 .account-form label { display:grid; gap:6px; font-size:13px; }
 .account-form input { width:100%; padding:11px; border:1px solid var(--line); border-radius:9px; background:white; color:var(--text); font:inherit; }
+.account-form textarea { width:100%; padding:11px; border:1px solid var(--line); border-radius:9px; background:white; color:var(--text); font:inherit; resize:vertical; }
+.guest-answer { white-space:pre-wrap; overflow-wrap:anywhere; margin:0 0 14px; }
 .account-form input:focus { outline:2px solid rgba(37,99,235,.4); outline-offset:2px; }
 .account-form button, .account-dialog button, #documentTabsBar button, .pdf-window-actions button, .account-controls button, #moreHistory, #retryButton, .al-explorer .folder-toolbar button, .al-explorer .explorer-heading button {
   padding:9px 12px; border:1px solid var(--line); border-radius:9px; background:#fff; color:#1d4ed8; cursor:pointer; font:inherit;
@@ -109,3 +111,10 @@
 #browserStatus.browser-loading::before{content:"";display:inline-block;width:14px;height:14px;flex:0 0 14px;border:2px solid #cbdcf9;border-top-color:var(--blue,#2563eb);border-radius:50%;animation:browser-loading-spin .8s linear infinite}
 @keyframes browser-loading-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#browserStatus.browser-loading::before{animation:none;border-right-color:var(--blue,#2563eb)}}
+
+.access-choice { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:20px 0; }
+.access-choice button, .access-back { border:1px solid var(--line); border-radius:10px; background:#fff; color:#1d4ed8; font:inherit; cursor:pointer; }
+.access-choice button { display:grid; justify-items:center; align-content:center; gap:8px; min-height:96px; padding:10px 6px; }
+.access-choice button:hover, .access-back:hover { background:#edf4ff; }
+.access-choice svg { width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.access-back { padding:7px 10px; margin-top:12px; }

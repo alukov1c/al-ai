@@ -41,6 +41,8 @@ async function firstConversationTitle(client, userId, conversationId, prompt) {
 }
 
 const publicFiles = new Map([
+  ['/platform-navigation.js', ['platform-navigation.js', 'text/javascript; charset=utf-8']],
+  ['/platform-navigation.css', ['platform-navigation.css', 'text/css; charset=utf-8']],
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/index.html', ['index.html', 'text/html; charset=utf-8']],
   ['/stil.css', ['stil.css', 'text/css; charset=utf-8']],
@@ -297,6 +299,43 @@ function createApp({ pool, apiKey = '', fetchImpl = fetch, appOrigin, secureCook
       if (write) {
         if (request.headers.origin !== appOrigin) throw new HttpError(403, 'Zahtev mora poticati iz ove aplikacije.');
         if (!binaryPdf&&!(request.headers['content-type'] || '').startsWith('application/json')) throw new HttpError(415, 'Očekuje se JSON zahtev.');
+      }
+      if (pathname === '/api/guest/chat' && ['GET', 'POST'].includes(request.method)) {
+        const address = trustProxy
+          ? (request.headers['x-forwarded-for'] || request.socket.remoteAddress || '').split(',').at(-1).trim()
+          : request.socket.remoteAddress || '';
+        const key = hashToken('guest-prompts:' + address);
+        const quota = async () => {
+          const result = await pool.query('SELECT used FROM guest_prompt_usage WHERE network_key=$1', [key]);
+          return 3 - (result.rows[0]?.used ?? 0);
+        };
+        if (!write) return sendJson(response, 200, { remaining: await quota() });
+        const guestData = await readJson(request, 16_384);
+        const prompt = text(guestData.prompt, 2000, 'Poruka');
+        let answer = clockAnswer(prompt);
+        if (!apiKey && !answer) throw new HttpError(503, 'DeepSeek pristup nije podešen na serveru.');
+        const reserved = await pool.query(`
+          INSERT INTO guest_prompt_usage(network_key,used) VALUES($1,1)
+          ON CONFLICT(network_key) DO UPDATE SET used=guest_prompt_usage.used+1
+          WHERE guest_prompt_usage.used<3 RETURNING used`, [key]);
+        if (!reserved.rowCount) return sendJson(response, 429, { remaining: 0, error: 'Iskorišćena su tri gostujuća prompta.' });
+        try {
+          if (!answer) {
+            const upstream = await fetchImpl('https://api.deepseek.com/chat/completions', {
+              method: 'POST',
+              headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ model: 'deepseek-flash', messages: [timeContext(), { role: 'user', content: prompt }], max_tokens: 1024, stream: false, thinking: { type: 'disabled' } }),
+              signal: AbortSignal.timeout(30_000)
+            });
+            if (!upstream.ok) throw new Error();
+            answer = (await upstream.json()).choices?.[0]?.message?.content;
+            if (typeof answer !== 'string' || !answer.trim()) throw new Error();
+          }
+        } catch {
+          await pool.query('UPDATE guest_prompt_usage SET used=used-1 WHERE network_key=$1', [key]);
+          throw new HttpError(502, 'Odgovor nije završen. Pokušajte ponovo.');
+        }
+        return sendJson(response, 200, { answer, remaining: await quota() });
       }
       let data={};if(binaryPdf){uploadUser=await authenticate(request);if(request.headers['x-csrf-token']!==uploadUser.csrf_token)throw new HttpError(403,'Osvežite stranicu i pokušajte ponovo.');try{data={name:decodeURIComponent(request.headers['x-pdf-name']||''),projectId:request.headers['x-project-id']||null};}catch{throw new HttpError(400,'Neispravan naziv PDF-a.');}pdfBuffer=await readPdfBytes(request);}else data=write?await readJson(request,['/api/attachments/extract','/api/pdf-imports'].includes(pathname)?41_000_000:5_000_000):{};
       if (pathname.startsWith('/api/google/')) return sendJson(response, 200, await googleAuth(pathname, request, response, data));

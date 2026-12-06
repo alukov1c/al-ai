@@ -11,15 +11,51 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="stil.css">
   <link rel="stylesheet" href="accounts.css">
+  <link rel="stylesheet" href="/platform-navigation.css">
+  <script src="/platform-navigation.js" defer></script>
   <link rel="stylesheet" href="/vendor/katex/katex.min.css">
 </head>
 <body>
   <div class="ambient ambient-one"></div>
   <div class="ambient ambient-two"></div>
 
+  <nav id="platformNav" aria-label="Navigacija kroz A-L platformu">
+    <a id="platformHome" title="Početak" aria-label="Početak"></a>
+    <button id="platformToggle" type="button" aria-controls="platformLinks"></button>
+    <div id="platformLinks"></div>
+  </nav>
+  <footer id="platformStatus" aria-label="Status A-L platforme">
+    <time id="platformClock"></time>
+    <span class="platform-current"><span>Trenutno otvorena aplikacija</span><img src="/AL-AI.svg" alt=""><strong>A-L AI</strong></span>
+    <button id="platformRefresh" type="button" title="Osveži stranicu" aria-label="Osveži stranicu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 7v5h-5m5 0a8 8 0 1 0-2 5"/></svg>
+    </button>
+  </footer>
   <section class="login-panel" id="loginPanel">
     <div class="account-card">
       <h1>A-L AI</h1>
+      <div id="accessChoice" class="access-choice" aria-label="Izbor pristupa">
+        <button id="chooseGuest" type="button" aria-controls="guestAccess">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>
+          Gostujući profil
+        </button>
+        <button id="chooseLogin" type="button" aria-controls="loginOptions">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="11" width="12" height="10" rx="2"/><path d="M9 11V7a3 3 0 0 1 6 0v4m-3 4v2"/></svg>
+          Prijava putem naloga
+        </button>
+      </div>
+      <p id="accessStatus" class="form-message" role="status" hidden></p>
+      <section id="guestAccess" aria-labelledby="guestProfileTitle" hidden>
+        <h2 id="guestProfileTitle" tabindex="-1">Gostujući profil</h2>
+        <p id="guestRemaining" role="status"></p>
+        <div id="guestAnswer" class="guest-answer" aria-live="polite" hidden></div>
+        <form id="guestForm" class="account-form" hidden>
+          <label>Prompt za A-L AI<textarea id="guestPrompt" maxlength="2000" rows="3" required></textarea></label>
+          <button id="guestSubmit" type="submit">Pošalji</button>
+        </form>
+        <p id="guestError" class="form-message" role="alert" hidden></p>
+      </section>
+      <div id="loginOptions" hidden>
       <p>Prijavite se za korišćenje aplikacije.</p>
       <div id="googleSection" hidden>
         <div id="googleButton"></div>
@@ -35,6 +71,8 @@
       </form>
       <p id="loginError" class="form-message" role="alert"></p>
       <p>Nalog otvara administrator aplikacije. Nemate nalog? Zatražite ga od administratora putem imejla: <strong>a.lukovic26@gmail.com</strong>.</p>
+      </div>
+      <button id="backToAccessChoice" class="access-back" type="button" hidden>Nazad na izbor pristupa</button>
       <p><a href="https://a-lukovic.web.app/profil/profil.html">Nazad na veb profil.</a></p>
       <p><a id="o-a"href="https://a-lukovic.web.app/gui.html">Nazad na odabir aplikacija.</a></p>
     </div>
@@ -101,27 +139,6 @@
       <header class="topbar">
         <button class="icon-button menu-button" id="menuButton" type="button" aria-label="Otvori meni">☰</button>
         <div class="model-info"><span>Aktivni model</span><strong id="modelName">V4.1 Flash · Chat</strong></div>
-        <button class="app-menu-toggle" id="appMenuToggle" type="button" aria-label="Otvori meni aplikacija" aria-expanded="false" aria-controls="appMenu" title="A-L aplikacije">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"></rect><rect x="14" y="4" width="6" height="6" rx="1"></rect><rect x="4" y="14" width="6" height="6" rx="1"></rect><rect x="14" y="14" width="6" height="6" rx="1"></rect></svg>
-        </button>
-        <nav class="app-menu" id="appMenu" aria-label="A-L aplikacije">
-          <a href="https://a-lukovic.web.app/profil/profil.html" title="A-L profil">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"></circle><path d="M5.5 20c.7-4 3-6 6.5-6s5.8 2 6.5 6"></path></svg>
-            <span>A-L profil</span>
-          </a>
-          <a href="https://a-lukovic.web.app/gui.html" title="A-L portfolio">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"></rect><path d="M8 6V4h8v2M3 11h18M10 11v2h4v-2"></path></svg>
-            <span>A-L portfolio</span>
-          </a>
-          <a href="https://al-market.onrender.com/m1" title="A-L market">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V9M10 18V5M16 18v-7M22 18V3"></path><path d="m3 12 6-4 6 2 7-6"></path></svg>
-            <span>A-L market</span>
-          </a>
-          <a href="https://a-lukovic.web.app/radovi/radovi.html" title="A-L istraživanja">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"></path><path d="M7.5 15h9"></path></svg>
-            <span>A-L istraživanja</span>
-          </a>
-        </nav>
         <div class="topbar-options"><button id="settingsButton" class="settings-button" type="button" data-busy aria-label="Podešavanja" title="Podešavanja"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 3-.5 2.3-2 1.2-2.3-.7-2 3.4L4 11v2l-1.8 1.8 2 3.4 2.3-.7 2 1.2L9 21h4l.5-2.3 2-1.2 2.3.7 2-3.4L18 13v-2l1.8-1.8-2-3.4-2.3.7-2-1.2L13 3z"/><circle cx="11" cy="12" r="3"/></svg></button>
         <select id="modelSelect" data-busy aria-label="Izaberi model">
           <option value="deepseek-flash">V4.1 Flash · Chat</option>
