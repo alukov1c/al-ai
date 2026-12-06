@@ -565,6 +565,7 @@ function resetConversationDraft(){
   input.focus({ preventScroll: true });
 }
 async function sendMessage(value, retry = null) {
+  if (accessView === 'guest' && !currentUser) return sendGuestMessage(value);
   const mode=retry?.mode || $('#chatMode').value;
   const attached = retry ? null : attachment;
   const question = value.trim() || (mode==='work'&&workSelection.size?'Pročitaj i sažmi izabrane datoteke.':'');
@@ -660,10 +661,10 @@ async function enterApp(result) {
   restoreSidebarSections();
   csrfToken = result.csrfToken;
   $('#loginPanel').hidden = true;
-  $('#guestAccess').hidden = true;
-  $('#guestAnswer').textContent = '';
-  $('#guestAnswer').hidden = true;
-  $('#guestForm').reset();
+  setAccessView('choice');
+  messagesElement.replaceChildren();
+  input.value = '';
+  notice('');
   $('#pendingPanel').hidden = result.user.approvalState !== 'pending';
   appShell.hidden = result.user.approvalState !== 'approved';
   $('#passwordButton').hidden = !result.user.hasPassword;
@@ -903,86 +904,111 @@ $('#googleLinkForm').addEventListener('submit', async (event) => {
 });
 let accessView = 'choice';
 let guestSelection = 0;
+let guestRemaining = null;
 
 function setAccessView(view) {
   guestSelection++;
   accessView = view;
+  const guest = view === 'guest';
+  guestRemaining = null;
+  appShell.classList.toggle('guest-chat', guest);
+  $('#guestChatControls').hidden = !guest;
+  $('#guestRemaining').hidden = !guest;
+  input.maxLength = guest ? 2000 : 12000;
+  input.disabled = guest;
+  form.hidden = guest;
   $('#accessChoice').hidden = view !== 'choice';
-  $('#guestAccess').hidden = !['guest', 'guest-complete'].includes(view);
-  $('#loginOptions').hidden = !['login', 'guest-complete'].includes(view);
-  $('#backToAccessChoice').hidden = view === 'choice';
+  $('#loginOptions').hidden = view !== 'login';
+  $('#backToAccessChoice').hidden = view !== 'login';
   $('#accessStatus').hidden = true;
-  if (view === 'login' || view === 'guest-complete') {
-    if (googleClientId && !$('#googleButton').firstChild) prepareGoogle().catch(() => {});
-  }
+  if (view === 'login' && googleClientId && !$('#googleButton').firstChild) prepareGoogle().catch(() => {});
 }
 
 function showGuestQuota(remaining) {
-  $('#guestRemaining').textContent = 'Preostali promptovi: ' + remaining + ' od 3.';
-  $('#guestForm').hidden = remaining === 0;
-  if (remaining === 0) {
-    $('#guestRemaining').textContent += ' Prijavite se ili zatražite nalog za nastavak.';
-    setAccessView('guest-complete');
-  }
+  guestRemaining = remaining;
+  $('#guestRemaining').textContent = 'Preostali promptovi: ' + remaining + ' od 3.' +
+    (remaining === 0 ? ' Prijavite se putem naloga za nastavak.' : '');
+  input.disabled = remaining === 0;
+  form.hidden = remaining === 0;
 }
 
-$('#chooseLogin').addEventListener('click', () => {
-  setAccessView('login');
-  $('#loginUsername').focus();
-});
+function openAccessScreen(view) {
+  setAccessView(view);
+  appShell.hidden = true;
+  $('#loginPanel').hidden = false;
+  $(view === 'login' ? '#loginUsername' : '#chooseGuest').focus();
+}
 
-$('#backToAccessChoice').addEventListener('click', () => {
-  const previousView = accessView;
-  setAccessView('choice');
-  $(previousView === 'login' ? '#chooseLogin' : '#chooseGuest').focus();
-});
+$('#chooseLogin').addEventListener('click', () => openAccessScreen('login'));
+$('#backToAccessChoice').addEventListener('click', () => openAccessScreen('choice'));
+$('#guestBack').addEventListener('click', () => openAccessScreen('choice'));
+$('#guestSignIn').addEventListener('click', () => openAccessScreen('login'));
 
 $('#chooseGuest').addEventListener('click', async () => {
   setAccessView('guest');
   const selection = guestSelection;
-  $('#guestForm').hidden = true;
-  $('#guestError').hidden = true;
+  $('#loginPanel').hidden = true;
+  appShell.hidden = false;
   $('#guestRemaining').textContent = 'Proverava se broj preostalih promptova.';
-  $('#guestProfileTitle').focus();
+  notice('');
+  if (!messagesElement.querySelector('.message-row')) {
+    messagesElement.replaceChildren(welcomeElement);
+    messagesElement.classList.add('welcome-screen');
+  }
+  $('#guestBack').focus();
   try {
     const result = await api('/api/guest/chat');
-    if (selection === guestSelection && !currentUser) showGuestQuota(result.remaining);
+    if (selection !== guestSelection || currentUser) return;
+    showGuestQuota(result.remaining);
+    if (result.remaining) input.focus();
   } catch (error) {
     if (selection !== guestSelection || currentUser) return;
     $('#guestRemaining').textContent = '';
-    $('#guestError').textContent = error.message;
-    $('#guestError').hidden = false;
+    notice(error.message);
   }
 });
-$('#guestForm').addEventListener('submit', async (event) => {
-  event.preventDefault();
-  const prompt = $('#guestPrompt');
-  const button = $('#guestSubmit');
-  const status = $('#guestError');
-  if (button.disabled || !prompt.value.trim()) return;
-  const requestEpoch = epoch;
-  button.disabled = true;
-  $('#backToAccessChoice').disabled = true;
-  status.hidden = true;
+
+async function sendGuestMessage(value) {
+  const prompt = value.trim();
+  if (!prompt || isSending || !guestRemaining) return;
+  if (prompt.length > input.maxLength) {
+    notice('Gostujući prompt može imati najviše 2000 znakova.');
+    return;
+  }
+  const selection = guestSelection;
+  setBusy(true);
+  $('#guestBack').disabled = true;
+  $('#guestSignIn').disabled = true;
+  input.disabled = true;
+  notice('Priprema se odgovor…');
   try {
-    const result = await api('/api/guest/chat', 'POST', { prompt: prompt.value });
-    if (requestEpoch !== epoch) return;
-    $('#guestAnswer').textContent = result.answer;
-    $('#guestAnswer').hidden = false;
-    prompt.value = '';
+    const result = await api('/api/guest/chat', 'POST', { prompt });
+    if (selection !== guestSelection || currentUser) return;
+    welcomeElement.remove();
+    messagesElement.classList.remove('welcome-screen');
+    addMessageElement('user', prompt);
+    addMessageElement('assistant', result.answer);
+    messagesElement.scrollTop = messagesElement.scrollHeight;
+    input.value = '';
+    input.style.height = '';
+    notice('');
     showGuestQuota(result.remaining);
   } catch (error) {
-    if (requestEpoch !== epoch) return;
-    if (error.status === 429) showGuestQuota(0);
-    else {
-      status.textContent = error.message;
-      status.hidden = false;
-    }
+    if (selection !== guestSelection || currentUser) return;
+    if (error.status === 429) {
+      notice('');
+      showGuestQuota(0);
+    } else notice(error.message);
   } finally {
-    button.disabled = false;
-    $('#backToAccessChoice').disabled = false;
+    $('#guestBack').disabled = false;
+    $('#guestSignIn').disabled = false;
+    if (selection === guestSelection) {
+      setBusy(false);
+      input.disabled = !guestRemaining;
+      $(guestRemaining ? '#promptInput' : '#guestSignIn').focus();
+    }
   }
-});
+}
 (async () => {
   try {
     const config = await api('/api/config');
