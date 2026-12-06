@@ -138,8 +138,9 @@
     <main class="chat-panel">
       <header class="topbar">
         <button class="icon-button menu-button" id="menuButton" type="button" aria-label="Otvori meni">☰</button>
-        <div id="guestChatControls" class="guest-chat-controls" hidden><strong>Gostujući profil</strong><button id="guestBack" type="button">Nazad na izbor pristupa</button><button id="guestSignIn" type="button">Prijava putem naloga</button></div>
         <div class="model-info"><span>Aktivni model</span><strong id="modelName">V4.1 Flash · Chat</strong></div>
+        <div id="guestModelInfo" class="model-info" hidden><span>Aktivni model</span><strong>V4.1 Flash · Chat</strong></div>
+        <div id="guestChatControls" class="guest-chat-controls" hidden><strong>Gostujući profil</strong><button id="guestBack" type="button">Nazad na izbor pristupa</button><button id="guestSignIn" type="button">Prijava putem naloga</button></div>
         <div class="topbar-options"><button id="settingsButton" class="settings-button" type="button" data-busy aria-label="Podešavanja" title="Podešavanja"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 3-.5 2.3-2 1.2-2.3-.7-2 3.4L4 11v2l-1.8 1.8 2 3.4 2.3-.7 2 1.2L9 21h4l.5-2.3 2-1.2 2.3.7 2-3.4L18 13v-2l1.8-1.8-2-3.4-2.3.7-2-1.2L13 3z"/><circle cx="11" cy="12" r="3"/></svg></button>
         <select id="modelSelect" data-busy aria-label="Izaberi model">
           <option value="deepseek-flash">V4.1 Flash · Chat</option>
@@ -155,15 +156,8 @@
           <p class="welcome-copy">
 
             Pitanje. Objašnjenje. Ideja. <!-- Postavite pitanje, zatražite objašnjenje ili razvijte novu ideju. -->
-
-            <br>
-            <br>
-<!--
-            <div id="w-tekst">
-              Telekomunikacije. IKT. Primenjena i kompjuterska fizika. Programiranje. AI. JavaScript. Veb. Investicioni menadžment. Preduzetništvo. Šta god. 
-            </div>
--->
-            <span id="welcomeTopics" class="welcome-topics" aria-label="Oblasti razgovora">
+          </p>
+          <span id="welcomeTopics" class="welcome-topics" aria-label="Oblasti razgovora">
               <span class="welcome-topic-row">
                 <button class="welcome-topic" style="--topic-order: 1" type="button" data-busy data-prompt="Telekomunikacije">Telekomunikacije</button>
               </span>
@@ -185,8 +179,6 @@
                 <button class="welcome-topic" style="--topic-order: 10" type="button" data-busy data-prompt="Šta god">Šta god</button>
               </span>
             </span>
-
-          </p>
           <div class="suggestions">
             <button class="suggestion" type="button" data-prompt="Objašnjenje koncepta funkcionisanja velikih jezičkih modela jednostavnim rečima.">
               <span>◎</span><strong>Objašnjenje koncepta</strong><small>Složene teme - jednostavno. </small>
@@ -202,7 +194,10 @@
       </section>
 
       <div class="composer-wrap">
-        <p id="guestRemaining" role="status" hidden></p>
+        <div id="guestQuotaInfo" hidden>
+          <p id="guestRemaining" role="status"></p>
+          <p>Kreirajte nalog za više promptova i funkcionalnosti AL AI.</p>
+        </div>
         <p id="appNotice" role="status"></p>
         <button id="retryButton" type="button" data-busy hidden>Ponovi slanje</button>
         <div class="workspace-composer"><label>Režim<select id="chatMode" data-busy><option value="chat">Chat</option><option value="work">Work</option></select></label><label>Projekat razgovora<select id="conversationProject" data-busy><option value="">Bez projekta</option></select></label><span id="projectScope" role="status" aria-live="polite">Projekat nije izabran</span></div>

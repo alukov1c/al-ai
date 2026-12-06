@@ -825,7 +825,13 @@ function setSidebarState(open) {
 
 
 sidebarToggle.addEventListener('click', () => setSidebarState(false));
-document.querySelector('#menuButton').addEventListener('click', () => {
+$('#menuButton').addEventListener('click', () => {
+  if (accessView === 'guest') {
+    const controls = $('#guestChatControls');
+    controls.hidden = !controls.hidden;
+    $('#menuButton').setAttribute('aria-expanded', String(!controls.hidden));
+    return;
+  }
   const isMobile = window.matchMedia('(max-width: 700px)').matches;
   const isOpen = isMobile ? sidebar.classList.contains('open') : !appShell.classList.contains('sidebar-collapsed');
   setSidebarState(!isOpen);
@@ -913,7 +919,15 @@ function setAccessView(view) {
   guestRemaining = null;
   appShell.classList.toggle('guest-chat', guest);
   $('#guestChatControls').hidden = !guest;
-  $('#guestRemaining').hidden = !guest;
+  $('#guestQuotaInfo').hidden = !guest;
+  $('#guestModelInfo').hidden = !guest;
+  if (guest) {
+    $('#menuButton').setAttribute('aria-controls', 'guestChatControls');
+    $('#menuButton').setAttribute('aria-expanded', 'true');
+  } else {
+    $('#menuButton').removeAttribute('aria-controls');
+    $('#menuButton').removeAttribute('aria-expanded');
+  }
   input.maxLength = guest ? 2000 : 12000;
   input.disabled = guest;
   form.hidden = guest;
@@ -930,6 +944,10 @@ function showGuestQuota(remaining) {
     (remaining === 0 ? ' Prijavite se putem naloga za nastavak.' : '');
   input.disabled = remaining === 0;
   form.hidden = remaining === 0;
+  if (remaining === 0) {
+    $('#guestChatControls').hidden = false;
+    $('#menuButton').setAttribute('aria-expanded', 'true');
+  }
 }
 
 function openAccessScreen(view) {
@@ -1566,7 +1584,10 @@ deleteConversation.addEventListener('click',()=>{
 conversationActions.append(conversationTopics,deleteConversation);
 $('.workspace-composer').append(conversationActions);
 document.querySelectorAll('.welcome-topic').forEach(button=>{
-  button.addEventListener('click',()=>beginTopicConversation(button.dataset.prompt));
+  button.addEventListener('click', () => {
+    if (accessView === 'guest' && !currentUser) return sendGuestMessage(button.dataset.prompt);
+    return beginTopicConversation(button.dataset.prompt);
+  });
 });
 
 let transferListVersion=0,transferListTimer;
