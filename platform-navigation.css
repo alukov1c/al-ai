@@ -85,7 +85,8 @@ body .login-panel { min-height: calc(100dvh - var(--platform-status)); padding-b
 #guestProfileTitle { color: var(--blue); font-size: 17px; }
 @media (max-width: 600px) {
     body { padding-left: 0; }
-    body:has(.app-shell:not([hidden])) { padding-right: var(--platform-rail); }
+    .chat-panel > .messages { padding-inline: var(--platform-rail); scrollbar-gutter: stable both-edges; }
+    .chat-panel > .composer-wrap { width: calc(100% - 2 * var(--platform-rail)); }
     body:has(.app-shell:not([hidden])) #platformNav { --platform-nav-top: 112px; }
     body:has(.app-shell:not([hidden]) .welcome-screen) #platformNav { --platform-nav-top: 64px; }
     body:has(.sidebar.open) #platformNav { visibility: hidden; }
@@ -100,7 +101,7 @@ body .login-panel { min-height: calc(100dvh - var(--platform-status)); padding-b
     }
     #platformNav a, #platformNav button { min-height: 44px; }
     #platformHome, #platformToggle { flex-shrink: 0; }
-    #platformHome::after { inset: calc(50% + 5px) auto auto 19px; }
+    #platformHome::after { inset: calc(50% + 5px) auto auto 22px; }
     #platformNav:not(.expanded) #platformLinks { display: none; }
     #platformLinks { min-height: 0; overflow-y: auto; }
     #platformStatus { left: 0; font-size: 11px; gap: 4px; padding-inline: 4px; }
