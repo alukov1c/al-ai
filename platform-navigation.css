@@ -84,17 +84,23 @@ body .app-shell { width: 100%; }
 body .login-panel { min-height: calc(100dvh - var(--platform-status)); padding-bottom: calc(24px + var(--platform-status)); }
 #guestProfileTitle { color: var(--blue); font-size: 17px; }
 @media (max-width: 600px) {
+    body { padding-left: 0; }
+    body:has(.app-shell:not([hidden])) { padding-right: var(--platform-rail); }
+    body:has(.app-shell:not([hidden])) #platformNav { --platform-nav-top: 112px; }
+    body:has(.app-shell:not([hidden]) .welcome-screen) #platformNav { --platform-nav-top: 64px; }
+    body:has(.sidebar.open) #platformNav { visibility: hidden; }
     #platformNav {
-        inset: auto auto var(--platform-status) 0;
+        inset: var(--platform-nav-top, 8px) 0 auto auto;
         display: flex;
         flex-direction: column;
-        max-height: calc(100dvh - var(--platform-status) - 8px);
+        max-height: calc(100dvh - var(--platform-status) - var(--platform-nav-top, 8px) - 8px);
         overflow: hidden;
         border-width: 1px;
-        border-radius: 0 8px 8px 0;
+        border-radius: 8px 0 0 8px;
     }
     #platformNav a, #platformNav button { min-height: 44px; }
     #platformHome, #platformToggle { flex-shrink: 0; }
+    #platformHome::after { inset: calc(50% + 5px) auto auto 19px; }
     #platformNav:not(.expanded) #platformLinks { display: none; }
     #platformLinks { min-height: 0; overflow-y: auto; }
     #platformStatus { left: 0; font-size: 11px; gap: 4px; padding-inline: 4px; }
