@@ -41,7 +41,7 @@ async function firstConversationTitle(client, userId, conversationId, prompt) {
 }
 
 const publicFiles = new Map([
-  ['/platform-navigation.js', ['platform-navigation.js', 'text/javascript; charset=utf-8']],
+  ['/platform-navigation.js', ['platform-navigation.mjs', 'text/javascript; charset=utf-8']],
   ['/platform-navigation.css', ['platform-navigation.css', 'text/css; charset=utf-8']],
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/index.html', ['index.html', 'text/html; charset=utf-8']],

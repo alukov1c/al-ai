@@ -1,10 +1,11 @@
 :root {
     --platform-rail: 44px;
-    --platform-status: 32px;
+    --platform-status: calc(32px + env(safe-area-inset-bottom, 0px));
 }
 body { padding-left: var(--platform-rail); }
 #platformNav, #platformStatus {
     position: fixed;
+    box-sizing: border-box;
     z-index: 100;
     color: #17477e;
     background: linear-gradient(135deg, #fff, #e9f4ff);
@@ -48,26 +49,31 @@ body { padding-left: var(--platform-rail); }
 #platformHome::after {
     content: "";
     position: absolute;
-    inset: 3px 4px auto auto;
+    inset: auto 4px 4px auto;
     width: 6px;
     height: 6px;
     border-radius: 50%;
     background: #219b5e;
 }
 #platformStatus {
-    inset: auto 0 0;
+    inset: auto 0 0 var(--platform-rail);
+    background: #fff;
+    color: #174f9c;
+    border-color: #cddff6;
     height: var(--platform-status);
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 0 7px;
+    padding: 0 8px env(safe-area-inset-bottom, 0px);
     border-width: 1px 0 0;
-    font-size: 12px;
+    font: 500 13px/1.25 'Maven Pro', system-ui, sans-serif;
 }
 #platformClock { flex: none; font-variant-numeric: tabular-nums; }
 .platform-current { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
-.platform-current > span::after { content: ":"; }
-#platformRefresh { width: auto; min-height: 28px; margin-left: auto; padding: 3px; }
+.platform-description-mobile { display: none; }
+.platform-current strong { color: #123e80; }
+#platformToggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+#platformRefresh { flex: 0 0 28px; width: 28px; min-height: 28px; justify-content: center; margin-left: auto; padding: 0; }
 body .app-shell, body .chat-panel {
     height: calc(100dvh - var(--platform-status));
     max-height: calc(100dvh - var(--platform-status));
@@ -75,8 +81,24 @@ body .app-shell, body .chat-panel {
 body .app-shell { width: 100%; }
 body .login-panel { min-height: calc(100dvh - var(--platform-status)); padding-bottom: calc(24px + var(--platform-status)); }
 #guestProfileTitle { color: var(--blue); font-size: 17px; }
-@media (max-width: 430px) {
-    #platformStatus { font-size: 10px; gap: 5px; }
-    .platform-current { gap: 3px; }
+@media (max-width: 600px) {
+    #platformNav {
+        inset: auto auto var(--platform-status) 0;
+        display: flex;
+        flex-direction: column;
+        max-height: calc(100dvh - var(--platform-status) - 8px);
+        overflow: hidden;
+        border-width: 1px;
+        border-radius: 0 8px 8px 0;
+    }
+    #platformHome, #platformToggle { flex-shrink: 0; }
+    #platformNav:not(.expanded) #platformLinks { display: none; }
+    #platformLinks { min-height: 0; overflow-y: auto; }
+    #platformStatus { left: 0; font-size: 11px; gap: 4px; padding-inline: 4px; }
+    #platformStatus svg, #platformStatus img { flex-basis: 16px; width: 16px; height: 16px; }
+    #platformRefresh { flex-basis: 24px; width: 24px; }
+    .platform-current { gap: 4px; }
+    .platform-description { display: none; }
+    .platform-description-mobile { display: inline; }
 }
 
